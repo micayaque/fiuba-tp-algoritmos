@@ -1,6 +1,7 @@
 package org.ayed.tda.lista;
 
 public class Pila<T> {
+
     private Nodo<T> ultimo;
     private int cantidadDatos;
 
@@ -20,43 +21,34 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila es nula.
      */
     public Pila(Pila<T> pila) {
-          if (pila == null) {
-            throw new ExcepcionLista("Pila a copiar invalida");
-          } 
-          else if(pila.vacio()) {
-            this.ultimo = null;
-            this.cantidadDatos = 0;
-          } 
-          else {
-            Pila<T> pilaAuxiliar = new Pila<T> ();
-            Nodo<T> ultimoAuxiliar = pila.ultimo;
-            
-            while (ultimoAuxiliar != null) {
-              pilaAuxiliar.agregar(ultimoAuxiliar.dato);
-              ultimoAuxiliar = ultimoAuxiliar.anterior;
-            }
-            this.ultimo = null;
-            this.cantidadDatos = 0;
-            
-            while(!pilaAuxiliar.vacio()) {
-              agregar(pilaAuxiliar.eliminar());
-            }
-          }
-      }
-    
+        if (pila == null) throw new ExcepcionLista("Pila a copiar invalida");
+
+        Pila<T> pilaAuxiliar = new Pila<T> ();
+        Nodo<T> actual = pila.ultimo;
+        while(actual != null) {
+            pilaAuxiliar.agregar(actual.dato);
+            actual = actual.siguiente;
+        }
+
+        this.ultimo = null;
+        this.cantidadDatos = 0;
+
+        actual = pilaAuxiliar.ultimo;
+        while (actual != null){
+            this.agregar(actual.dato);
+            actual = actual.siguiente;
+        }
+    }
+
     /**
      * Agrega el dato al final de la pila.
      *
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-
-        Nodo<T> datoAgregar = new Nodo<T>(dato, ultimo, null);
-        if (cantidadDatos > 0) {
-          ultimo.siguiente = datoAgregar;
-        }
-        ultimo = datoAgregar;
-        cantidadDatos ++;
+        Nodo<T> datoAgregar = new Nodo<T>(dato, null, this.ultimo);
+        this.ultimo = datoAgregar;
+        this.cantidadDatos++;
     }
 
     /**
@@ -66,13 +58,13 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila está vacía.
      */
     public T eliminar() {
-      if (cantidadDatos == 0) {
-        throw new ExcepcionLista("Pila vacia");
-      }
-      T dato = ultimo.dato;
-      ultimo = ultimo.anterior; 
-      cantidadDatos --;
-      return dato;
+        if (this.vacio()) throw new ExcepcionLista("Pila vacia");
+        Nodo<T> nodoEliminar = this.ultimo;
+        T datoEliminar = nodoEliminar.dato;
+        this.ultimo = nodoEliminar.siguiente;
+        nodoEliminar = null;
+        this.cantidadDatos--;
+        return datoEliminar;
     }
 
     /**
@@ -82,10 +74,8 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila está vacía.
      */
     public T siguiente() {
-        if (cantidadDatos == 0) {
-          throw new ExcepcionLista("Pila vacia.");
-        }
-        return ultimo.dato;
+        if(this.vacio()) throw new ExcepcionLista("Pila vacia.");
+        return this.ultimo.dato;
     }
 
     /**
