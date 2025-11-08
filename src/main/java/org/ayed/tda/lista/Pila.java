@@ -42,20 +42,6 @@ public class Pila<T> {
               agregar(pilaAuxiliar.eliminar());
             }
           }
-
-
-          //    Nodo<T> nuevoNodo = new Nodo<T>(actual.dato)
-
-//      if (pila.cantidadDatos != 0) {
-//        Nodo <T> datoCopiar = pila.ultimo;
-//        for (int i = cantidadDatos - 1; i > 0; i++) {
-//          datoCopiar = datoCopiar.anterior;
-//        }
-//        for (int i = 0; i < cantidadDatos - 1; i++) {
-//          agregar(datoCopiar.dato);
-//          datoCopiar = datoCopiar.siguiente;
-//          }
-//        }
       }
     
     /**
