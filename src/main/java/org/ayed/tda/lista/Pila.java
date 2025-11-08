@@ -1,6 +1,7 @@
 package org.ayed.tda.lista;
 
 public class Pila<T> {
+
     private Nodo<T> ultimo;
     private int cantidadDatos;
 
@@ -8,7 +9,8 @@ public class Pila<T> {
      * Constructor de Pila.
      */
     public Pila() {
-        // Implementar.
+        this.ultimo = null;
+        this.cantidadDatos = 0;
     }
 
     /**
@@ -19,7 +21,23 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila es nula.
      */
     public Pila(Pila<T> pila) {
-        // Implementar.
+        if (pila == null) throw new ExcepcionLista("Pila a copiar invalida");
+
+        Pila<T> pilaAuxiliar = new Pila<T> ();
+        Nodo<T> actual = pila.ultimo;
+        while(actual != null) {
+            pilaAuxiliar.agregar(actual.dato);
+            actual = actual.siguiente;
+        }
+
+        this.ultimo = null;
+        this.cantidadDatos = 0;
+
+        actual = pilaAuxiliar.ultimo;
+        while (actual != null){
+            this.agregar(actual.dato);
+            actual = actual.siguiente;
+        }
     }
 
     /**
@@ -28,7 +46,9 @@ public class Pila<T> {
      * @param dato Dato a agregar.
      */
     public void agregar(T dato) {
-        // Implementar.
+        Nodo<T> datoAgregar = new Nodo<T>(dato, null, this.ultimo);
+        this.ultimo = datoAgregar;
+        this.cantidadDatos++;
     }
 
     /**
@@ -38,8 +58,13 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila está vacía.
      */
     public T eliminar() {
-        // Implementar.
-        return (T) new Object();
+        if (this.vacio()) throw new ExcepcionLista("Pila vacia");
+        Nodo<T> nodoEliminar = this.ultimo;
+        T datoEliminar = nodoEliminar.dato;
+        this.ultimo = nodoEliminar.siguiente;
+        nodoEliminar = null;
+        this.cantidadDatos--;
+        return datoEliminar;
     }
 
     /**
@@ -49,8 +74,8 @@ public class Pila<T> {
      * @throws ExcepcionLista si la pila está vacía.
      */
     public T siguiente() {
-        // Implementar.
-        return (T) new Object();
+        if(this.vacio()) throw new ExcepcionLista("Pila vacia.");
+        return this.ultimo.dato;
     }
 
     /**
@@ -59,8 +84,7 @@ public class Pila<T> {
      * @return el tamaño de la pila.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+        return cantidadDatos;
     }
 
     /**
@@ -69,7 +93,6 @@ public class Pila<T> {
      * @return true si la pila está vacía.
      */
     public boolean vacio() {
-        // Implementar.
-        return true;
+        return cantidadDatos == 0;
     }
 }
