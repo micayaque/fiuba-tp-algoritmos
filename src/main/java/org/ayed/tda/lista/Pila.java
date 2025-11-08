@@ -22,17 +22,29 @@ public class Pila<T> {
     public Pila(Pila<T> pila) {
           if (pila == null) {
             throw new ExcepcionLista("Pila a copiar invalida");
+          } 
+          else if(pila.vacio()) {
+            this.ultimo = null;
+            this.cantidadDatos = 0;
+          } 
+          else {
+            Pila<T> pilaAuxiliar = new Pila<T> ();
+            Nodo<T> ultimoAuxiliar = pila.ultimo;
+            
+            while (ultimoAuxiliar != null) {
+              pilaAuxiliar.agregar(ultimoAuxiliar.dato);
+              ultimoAuxiliar = ultimoAuxiliar.anterior;
+            }
+            this.ultimo = null;
+            this.cantidadDatos = 0;
+            
+            while(!pilaAuxiliar.vacio()) {
+              agregar(pilaAuxiliar.eliminar());
+            }
           }
 
-          Nodo<T> nuevoUltimo = new Nodo<T>(pila.ultimo.dato);
-          this.ultimo = nuevoUltimo;
-          this.cantidadDatos = 0;
 
-          Nodo<T> actual = nuevoUltimo;
-          while(actual != null) {
-              Nodo<T> nuevoNodo = new Nodo<T>(actual.dato);
-
-          }
+          //    Nodo<T> nuevoNodo = new Nodo<T>(actual.dato)
 
 //      if (pila.cantidadDatos != 0) {
 //        Nodo <T> datoCopiar = pila.ultimo;
@@ -42,7 +54,7 @@ public class Pila<T> {
 //        for (int i = 0; i < cantidadDatos - 1; i++) {
 //          agregar(datoCopiar.dato);
 //          datoCopiar = datoCopiar.siguiente;
-//        }
+//          }
 //        }
       }
     
@@ -73,6 +85,7 @@ public class Pila<T> {
       }
       T dato = ultimo.dato;
       ultimo = ultimo.anterior; 
+      cantidadDatos --;
       return dato;
     }
 
