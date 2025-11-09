@@ -1,4 +1,6 @@
 package org.ayed.tda.lista;
+
+import org.ayed.tda.iterador.ExcepcionNoHayDato;
 import org.ayed.tda.iterador.Iterador;
 
 public class Lista<T> {
@@ -23,17 +25,14 @@ public class Lista<T> {
      * @throws ExcepcionLista si la lista es nula.
      */
     public Lista(Lista<T> lista) {
-        if (lista == null) {
-            throw new ExcepcionLista("La lista a copiar no puede ser nula.");
-        }
+        if (lista == null) throw new ExcepcionLista("La lista a copiar no puede ser nula.");
         this.primero = null;
         this.ultimo = null;
         this.cantidadDatos = 0;
-
-        Nodo<T> actualOriginal = lista.primero;
-        while (actualOriginal != null) {
-            this.agregar(actualOriginal.dato);
-            actualOriginal = actualOriginal.siguiente;
+        Nodo<T> actual = lista.primero;
+        while (actual != null) {
+            this.agregar(actual.dato);
+            actual = actual.siguiente;
         }
     }
 
@@ -44,15 +43,15 @@ public class Lista<T> {
      */
     public void agregar(T dato) {
         Nodo<T> nuevoNodo = new Nodo<>(dato);
-        if (vacio()) {
-            primero = nuevoNodo;
-            ultimo = nuevoNodo;
+        if (this.vacio()) {
+            this.primero = nuevoNodo;
+            this.ultimo = nuevoNodo;
         } else {
-            ultimo.siguiente = nuevoNodo;
-            nuevoNodo.anterior = ultimo;
-            ultimo = nuevoNodo;
+            this.ultimo.siguiente = nuevoNodo;
+            nuevoNodo.anterior = this.ultimo;
+            this.ultimo = nuevoNodo;
         }
-        cantidadDatos++;
+        this.cantidadDatos++;
     }
 
     /**
@@ -74,47 +73,36 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public void agregar(T dato, int indice) {
-        if (indice < 0 || indice > cantidadDatos) {
-            throw new ExcepcionLista("indice invalido");
-        }
-        if (indice == cantidadDatos) {
-            agregar(dato); //agrego al final
-
-        } else if (indice == 0){
-            Nodo<T> nuevoNodo = new Nodo<>(dato, null, primero);
-            if (primero != null) {
-                primero.anterior = nuevoNodo;
-            } else {
-                ultimo = nuevoNodo;//si la lista estaba vacia el ultimo y primero son el mismo
-
-            }
-            primero = nuevoNodo;
-            cantidadDatos++;
-        } else {
-            //insercion en el  medio
-            Nodo<T> actual = getNodoEnIndice(indice);//metodo auxiliar
-
-            Nodo<T> nuevoNodo = new Nodo<>(dato, actual.anterior, actual);
-            actual.anterior.siguiente = nuevoNodo;
-            actual.anterior = nuevoNodo;
-            cantidadDatos++;
-        }
+        if (indice < 0 || indice > this.cantidadDatos) throw new ExcepcionLista("Indice inválido");
+        if(indice == this.cantidadDatos) agregar(dato);
+        else if(indice == 0) agregarAlPrincipio(dato);
+        else agregarEnElMedio(dato, indice);
     }
-    //metodo auxiliar para encontrar el nodo por indice
-    Nodo<T> getNodoEnIndice(int indice) {
+
+    private void agregarAlPrincipio(T dato) {
+        Nodo<T> nuevoNodo = new Nodo<>(dato, null, this.primero);
+        if (this.primero != null) this.primero.anterior = nuevoNodo;
+        else this.ultimo = nuevoNodo;
+        this.primero = nuevoNodo;
+        this.cantidadDatos++;
+    }
+
+    private void agregarEnElMedio(T dato, int indice) {
+        Nodo<T> actual = obtenerNodoEnIndice(indice);
+        Nodo<T> nuevoNodo = new Nodo<>(dato, actual.anterior, actual);
+        actual.anterior.siguiente = nuevoNodo;
+        actual.anterior = nuevoNodo;
+        this.cantidadDatos++;
+    }
+
+     Nodo<T> obtenerNodoEnIndice(int indice) {
         Nodo<T> actual;
-        if (indice < cantidadDatos/2) {
-            actual = primero;
-            for(int i= 0; i < indice; i++) {
-                actual = actual.siguiente;
-            }
+        if (indice < this.cantidadDatos/2) {
+            actual = this.primero;
+            for(int i= 0; i < indice; i++) actual = actual.siguiente;
         } else {
             actual = ultimo;
-            for (int i = cantidadDatos - 1; i > indice; i--) {
-                actual = actual.anterior;
-
-            }
-
+            for (int i = cantidadDatos - 1; i > indice; i--) actual = actual.anterior;
         }
         return actual;
     }
@@ -126,16 +114,14 @@ public class Lista<T> {
      * @throws ExcepcionLista si la lista está vacía.
      */
     public T eliminar() {
-        if (vacio()){
-            throw new ExcepcionLista("la lista vacia");
-        }
-        T datoEliminado = ultimo.dato;
-        if (cantidadDatos ==1 ){//si solo hay un solo elemento
-            primero = null;
-            ultimo = null;
+        if(this.vacio()) throw new ExcepcionLista("Lista vacia");
+        T datoEliminado = this.ultimo.dato;
+        if (cantidadDatos ==1 ){
+            this.primero = null;
+            this.ultimo = null;
         } else {
-            ultimo = ultimo.anterior;
-            ultimo.siguiente = null;
+            this.ultimo = this.ultimo.anterior;
+            this.ultimo.siguiente = null;
         }
         cantidadDatos--;
         return datoEliminado;
@@ -159,44 +145,29 @@ public class Lista<T> {
      * @return el dato eliminado.
      */
     public T eliminar(int indice) {
-        if (indice <0 || indice >= cantidadDatos) {
-            throw new ExcepcionLista("indice para eliminar invalido");
+        if (indice <0 || indice >= this.cantidadDatos) throw new ExcepcionLista("Indice inválido");
+        T datoEliminado = null;
+        if(indice == 0) datoEliminado = eliminarPrimero();
+        else if(indice == this.cantidadDatos -1) datoEliminado = eliminar();
+        else datoEliminado = eliminarEnElMedio(indice);
+        return datoEliminado;
+    }
 
-        }
-        T datoEliminado;
-        if (indice == 0){
-            //elimino el primero
-            datoEliminado = primero.dato;
-            primero = primero.siguiente;
-            if( primero != null) {
-                primero.anterior = null;
-            }else {
-                //si la lista queda vacia
-                ultimo = null;
-            }
-        } else if (indice == cantidadDatos - 1) {
-            //elimino el ultimo
-            datoEliminado = ultimo.dato;
-            ultimo = ultimo.anterior;
-            if( ultimo != null) {
-                //si no era el unico elemento
-                ultimo.siguiente = null;
-            } else {
-                //si queda vacia
-                primero = null;
-            }
+    private T eliminarPrimero() {
+        T datoEliminado = primero.dato;
+        this.primero = this.primero.siguiente;
+        if(this.primero != null) this.primero.anterior = null;
+        else this.ultimo = null;
+        this.cantidadDatos--;
+        return datoEliminado;
+    }
 
-        } else {
-            //eliminar en el medio caso principal
-            Nodo<T> actual = getNodoEnIndice(indice); //obtengo el nodo a elminar
-            datoEliminado = actual.dato;
-            actual.anterior.siguiente = actual.siguiente;
-            if (actual.siguiente != null) {
-                actual.siguiente.anterior = actual.anterior;
-
-            }
-        }
-        cantidadDatos--;
+    private T eliminarEnElMedio(int indice) {
+        Nodo<T> nodoAEliminar = obtenerNodoEnIndice(indice);
+        T datoEliminado = nodoAEliminar.dato;
+        nodoAEliminar.anterior.siguiente = nodoAEliminar.siguiente;
+        if (nodoAEliminar.siguiente != null) nodoAEliminar.siguiente.anterior = nodoAEliminar.anterior;
+        this.cantidadDatos--;
         return datoEliminado;
     }
 
@@ -210,10 +181,8 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public T dato(int indice) {
-        if (indice < 0 || indice >= cantidadDatos) { // <-- Asegúrate de que esta validación esté
-            throw new ExcepcionLista("Indice de obtencion invalido: " + indice + ". Tamaño actual: " + cantidadDatos);
-        }
-        return getNodoEnIndice(indice).dato;
+        if (indice < 0 || indice >= this.cantidadDatos) throw new ExcepcionLista("Indice inválido");
+        return obtenerNodoEnIndice(indice).dato;
     }
 
     /**
@@ -226,10 +195,8 @@ public class Lista<T> {
      * @throws ExcepcionLista si el índice no es válido.
      */
     public void modificarDato(T dato, int indice) {
-        if (indice < 0 || indice >= cantidadDatos) {
-            throw new ExcepcionLista("Indice de obtencion invalido: " + indice + ". Tamaño actual: " + cantidadDatos);
-        }
-        getNodoEnIndice(indice).dato = dato;
+        if (indice < 0 || indice >= cantidadDatos) throw new ExcepcionLista("Indice inválido");
+        obtenerNodoEnIndice(indice).dato = dato;
     }
 
     /**
@@ -238,7 +205,7 @@ public class Lista<T> {
      * @return el tamaño de la lista.
      */
     public int tamanio() {
-        return cantidadDatos;
+        return this.cantidadDatos;
     }
 
     /**
@@ -247,7 +214,7 @@ public class Lista<T> {
      * @return true si la lista está vacía.
      */
     public boolean vacio() {
-        return cantidadDatos == 0;
+        return this.cantidadDatos == 0;
     }
 
     /**
@@ -273,9 +240,7 @@ public class Lista<T> {
      * @see Iterador
      */
     public Iterador<T> iterador(int indice) {
-        if (indice < 0 || indice > cantidadDatos) {
-            throw new ExcepcionLista("indice de iterador invalido");
-        }
+        if (indice < 0 || indice > this.cantidadDatos) throw new ExcepcionLista("Indice inválido");
         return new IteradorLista<>(this, indice);
     }
 }
