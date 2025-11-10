@@ -21,6 +21,7 @@ import org.ayed.tda.vector.VectorEstatico;
  */
 public class Diccionario<C, V> {
     private VectorEstatico<Lista<Tupla<C, V>>> datos;
+    // Completar con un valor apropiado según la teoría.
     private static final double FACTOR_DEFAULT = 0.8;
     private double factorDeCarga;
     private int tamanioTabla;
@@ -62,26 +63,17 @@ public class Diccionario<C, V> {
      */
     private int calcularTamanioTabla(int tamanio) {
         int tamanioTabla = (int) Math.ceil(tamanio / FACTOR_DEFAULT);
-
-        if (tamanioTabla % 2 ==0 && tamanioTabla != 2){
-            tamanioTabla++;
-        }
-
-        while(!esPrimo(tamanioTabla)){
-            tamanioTabla += 2;
-        }
-
+        if (tamanioTabla % 2 == 0 && tamanioTabla != 2) tamanioTabla++;
+        while(!esPrimo(tamanioTabla)) tamanioTabla += 2;
         return tamanioTabla;
     }
 
-    private boolean esPrimo(int tamanioTabla) {
-        if (tamanioTabla <= 1) return false;
-        if (tamanioTabla == 2) return true;
-        if (tamanioTabla % 2 == 0) return false;
-        for (int i = 3; i * i <= tamanioTabla; i += 2) {
-            if (tamanioTabla % i == 0) return false;
-        }
-        return true;
+    private boolean esPrimo(int n) {
+        boolean res = true;
+        if(n <= 1)  res  = false;
+        if (n % 2 == 0 && n != 2) res = false;
+        for (int i = 3; i * i <= n && res; i += 2) if (n % i == 0) res = false;
+        return res;
     }
 
     /**
@@ -99,18 +91,11 @@ public class Diccionario<C, V> {
      *                              de carga no es válido.
      */
     public Diccionario(int tamanio, double factorDeCarga) {
-        if (tamanio <= 0 || factorDeCarga <= 0 || factorDeCarga > 1) {
-            throw new ExcepcionDiccionario("Tamano o factor de cargo invalido");
-        }
-
+        if (tamanio <= 0 || factorDeCarga <= 0 || factorDeCarga > 1) throw new ExcepcionDiccionario("Tamaño o factor de carga inválido");
         this.factorDeCarga = factorDeCarga;
         this.tamanioTabla = calcularTamanioTabla(tamanio);
-
         this.datos = new VectorEstatico<>(tamanioTabla);
-        for (int i = 0; i < tamanioTabla; i++){
-            datos.agregar(new Lista<>());
-        }
-
+        for (int i = 0; i < this.tamanioTabla; i++) datos.agregar(new Lista<>());
         this.cantidadDatos = 0;
     }
 
@@ -133,16 +118,12 @@ public class Diccionario<C, V> {
      * @throws ExcepcionDiccionario si el diccionario es nulo.
      */
     public Diccionario(Diccionario<C, V> diccionario) {
-        if (diccionario == null) {
-            throw new ExcepcionDiccionario("El diccionario a copiar no puede ser nulo");
-        }
+        if(diccionario == null) throw new ExcepcionDiccionario("Diccionario nulo");
         this.factorDeCarga = diccionario.factorDeCarga;
         this.tamanioTabla = diccionario.tamanioTabla;
-        datos = new VectorEstatico<>(tamanioTabla);
-        for (int i = 0; i < tamanioTabla; i++) {
-            datos.agregar(new Lista<>(diccionario.datos.dato(i)));
-        }
-        cantidadDatos = diccionario.cantidadDatos;
+        this.datos = new VectorEstatico<>(this.tamanioTabla);
+        for (int i = 0; i < tamanioTabla; i++) datos.agregar(new Lista<>(diccionario.datos.dato(i)));
+        this.cantidadDatos = diccionario.cantidadDatos;
     }
 
     /**
@@ -157,21 +138,22 @@ public class Diccionario<C, V> {
      */
     public V agregar(C clave, V valor) {
         int indice = obtenerIndice(clave);
-        @SuppressWarnings("unchecked")
-        Lista<Tupla<C,V>> lista = (Lista<Tupla<C,V>>)datos.dato(indice);
-
-        for (int i = 0; i < lista.tamanio(); i++){
-            Tupla<C,V> tupla = lista.dato(i);
-            if((clave == null && tupla.clave() == null) || (clave != null && clave.equals(tupla.clave()))){
-                V viejoValor = tupla.valor();
-                lista.modificarDato(new Tupla <>(clave, valor), i);
-                return viejoValor;
+        V res = null;
+        Lista<Tupla<C,V>> listaEnIndice = this.datos.dato(indice);
+        Iterador<Tupla<C,V>> iteradorListaEnIndice = listaEnIndice.iterador();
+        while(iteradorListaEnIndice.haySiguiente() && res == null) {
+            Tupla<C,V> tupla = iteradorListaEnIndice.dato();
+            if(tupla.clave().equals(clave)) {
+                res = tupla.valor();
+                iteradorListaEnIndice.modificarDato(new Tupla<>(clave, valor));
             }
+            iteradorListaEnIndice.siguiente();
         }
-
-        lista.agregar(new Tupla<>(clave, valor));
-        cantidadDatos++;
-        return null;
+        if(res == null){
+            listaEnIndice.agregar(new  Tupla<>(clave, valor));
+            this.cantidadDatos++;
+        }
+        return res;
     }
 
     /**
@@ -187,21 +169,21 @@ public class Diccionario<C, V> {
      * un valor, devuelve null.
      */
     public V eliminar(C clave) {
+        V res = null;
         int indice = obtenerIndice(clave);
-        @SuppressWarnings("unchecked")
-        Lista<Tupla<C,V>> lista = (Lista<Tupla<C,V>>) datos.dato(indice);
-
-        for (int i = 0; i < lista.tamanio(); i++){
-            Tupla<C,V> tupla = lista.dato(i);
-            if ((clave == null && tupla.clave() == null) || (clave != null && clave.equals(tupla.clave()))){
-                V valorEliminado = tupla.valor();
-                lista.eliminar(i);
-                cantidadDatos--;
-                return valorEliminado;
+        Lista<Tupla<C,V>> lista = this.datos.dato(indice);
+        Iterador<Tupla<C,V>> iteradorListaEliminar = lista.iterador();
+        while(iteradorListaEliminar.haySiguiente() && res == null) {
+            Tupla<C,V> tupla = iteradorListaEliminar.dato();
+            if(tupla.clave().equals(clave)) {
+                res = tupla.valor();
+                iteradorListaEliminar.eliminar();
+                this.cantidadDatos--;
+            } else {
+                iteradorListaEliminar.siguiente();
             }
         }
-
-        return null;
+        return res;
     }
 
     /**
@@ -213,18 +195,16 @@ public class Diccionario<C, V> {
      * null.
      */
     public V obtenerValor(C clave) {
+        V res = null;
         int indice = obtenerIndice(clave);
-        @SuppressWarnings("unchecked")
-        Lista<Tupla<C,V>> lista = (Lista<Tupla<C,V>>) datos.dato(indice);
-
-        for (int i = 0; i < lista.tamanio(); i++){
-            Tupla<C,V> tupla = lista.dato(i);
-            if ((clave == null && tupla.clave() == null) || (clave != null && clave.equals(tupla.clave()))){
-                return tupla.valor();
-            }
+        Lista<Tupla<C,V>> lista = this.datos.dato(indice);
+        Iterador<Tupla<C,V>> iterador = lista.iterador();
+        while(iterador.haySiguiente() && res == null) {
+            Tupla<C,V> tupla = iterador.dato();
+            if(tupla.clave().equals(clave)) res = tupla.valor();
+            iterador.siguiente();
         }
-
-        return null;
+        return res;
     }
 
     /**
@@ -233,7 +213,7 @@ public class Diccionario<C, V> {
      * @return el tamaño del diccionario.
      */
     public int tamanio() {
-        return cantidadDatos;
+        return this.cantidadDatos;
     }
 
     /**
@@ -242,7 +222,7 @@ public class Diccionario<C, V> {
      * @return true si el diccionario está vacío.
      */
     public boolean vacio() {
-        return cantidadDatos == 0;
+        return this.cantidadDatos == 0;
     }
 
     /**
@@ -256,8 +236,6 @@ public class Diccionario<C, V> {
         Lista<V> valores = new Lista<>();
         Iterador<Tupla<C, V>> iterador;
         for (int i = 0; i < tamanioTabla; i++) {
-            @SuppressWarnings("unchecked")
-            Lista<Tupla<C,V>> lista = (Lista<Tupla<C,V>>) this.datos.dato(i);
             iterador = this.datos.dato(i).iterador();
             while (iterador.haySiguiente()) {
                 valores.agregar(iterador.dato().valor());
