@@ -9,6 +9,8 @@ public abstract class Vehiculo {
     protected double kilometraje;
     protected double velocidadMaxima;
 
+    protected double gasolinaActual;
+
     /**
      * Constructor de Vehiculo.
      * Pre: Los parámetros no son nulos y los valores numéricos son >= 0.
@@ -26,6 +28,17 @@ public abstract class Vehiculo {
         this.capacidadGasolina = capacidadGasolina;
         this.kilometraje = kilometraje;
         this.velocidadMaxima = velocidadMaxima;
+        this.gasolinaActual = 0;
+    }
+
+    public double cargarTanque(double litrosACargar) {
+        if(litrosACargar + this.gasolinaActual > this.capacidadGasolina) litrosACargar = this.capacidadGasolina - this.gasolinaActual;
+        this.gasolinaActual += litrosACargar;
+        return litrosACargar;
+    }
+
+    public double cargarTanqueCompleto() {
+        return this.cargarTanque(this.capacidadGasolina - this.gasolinaActual);
     }
 
     /**
