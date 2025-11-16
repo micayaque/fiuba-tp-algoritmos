@@ -1,7 +1,5 @@
 package org.ayed.gta;
 
-import static org.ayed.gta.Vehiculo.COSTO_LITRO;
-
 public class Auto extends Vehiculo {
     private static final int CANTIDAD_RUEDAS_AUTO = 4;
     private static final int COSTO_RUEDA_AUTO = 50;
