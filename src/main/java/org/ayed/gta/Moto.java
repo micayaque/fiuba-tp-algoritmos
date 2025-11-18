@@ -6,8 +6,8 @@ public class Moto extends Vehiculo {
     private static final int COSTO_QUINIENTOS_KM = 10;
     private static final int KM_POR_COSTO = 500;
 
-    public Moto(String nombre, int precio, int capacidadGasolina, double kilometraje, double velocidadMaxima) {
-        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima);
+    public Moto(String nombre, int precio, int capacidadGasolina, double kilometraje, double velocidadMaxima, String marca) {
+        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
     }
 
     @Override
@@ -17,6 +17,6 @@ public class Moto extends Vehiculo {
 
     @Override
     public int obtenerCostoMantenimiento() {
-        return COSTO_RUEDA_MOTO * this.getCantidadRuedas() + COSTO_LITRO * this.getCapacidadGasolina() + (int)this.kilometraje / KM_POR_COSTO * COSTO_QUINIENTOS_KM;
+        return COSTO_RUEDA_MOTO * this.getCantidadRuedas() + COSTO_LITRO * this.getCapacidadGasolina() + (int)this.getKilometraje() / KM_POR_COSTO * COSTO_QUINIENTOS_KM;
     }
 }
