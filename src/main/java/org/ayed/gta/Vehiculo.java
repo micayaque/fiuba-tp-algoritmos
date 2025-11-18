@@ -3,13 +3,15 @@ package org.ayed.gta;
 public abstract class Vehiculo {
     protected static final int COSTO_LITRO = 1;
 
-    protected String nombre;
-    protected int precio;
-    protected int capacidadGasolina;
-    protected double kilometraje;
-    protected double velocidadMaxima;
+    private String nombre;
+    private int precio;
+    private int capacidadGasolina;
+    private double kilometraje;
+    private double velocidadMaxima;
 
-    protected double gasolinaActual;
+    private double gasolinaActual;
+
+    private String marca;
 
     /**
      * Constructor de Vehiculo.
@@ -22,13 +24,22 @@ public abstract class Vehiculo {
      * @param kilometraje      El kilometraje del vehículo.
      * @param velocidadMaxima   La velocidad máxima del vehículo.
      */
-    public Vehiculo(String nombre, int precio, int capacidadGasolina,  double kilometraje, double velocidadMaxima) {
+    public Vehiculo(String nombre, int precio, int capacidadGasolina,  double kilometraje, double velocidadMaxima, String marca) {
         this.nombre = nombre;
         this.precio = precio;
         this.capacidadGasolina = capacidadGasolina;
         this.kilometraje = kilometraje;
         this.velocidadMaxima = velocidadMaxima;
         this.gasolinaActual = 0;
+        this.marca = marca;
+    }
+
+    public String getMarca() {
+        return this.marca;
+    }
+
+    public double getKilometraje() {
+        return this.kilometraje;
     }
 
     public double cargarTanque(double litrosACargar) {
@@ -40,6 +51,20 @@ public abstract class Vehiculo {
     public double cargarTanqueCompleto() {
         return this.cargarTanque(this.capacidadGasolina - this.gasolinaActual);
     }
+
+    public double getGasolinaActual() {
+        return this.gasolinaActual;
+    }
+
+    public void setGasolinaActual(double gasolinaActual) {
+        this.gasolinaActual = gasolinaActual;
+    }
+
+    public double getVelocidadMaxima() {
+        return this.velocidadMaxima;
+    }
+
+
 
     /**
      * Obtiene el nombre del vehículo.
