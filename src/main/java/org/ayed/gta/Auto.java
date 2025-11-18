@@ -17,8 +17,8 @@ public class Auto extends Vehiculo {
      * @param kilometraje      El kilometraje del vehículo.
      * @param velocidadMaxima   La velocidad máxima del vehículo.
      */
-    public Auto(String nombre, int precio, int capacidadGasolina, double kilometraje, double velocidadMaxima) {
-        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima);
+    public Auto(String nombre, int precio, int capacidadGasolina, double kilometraje, double velocidadMaxima, String marca) {
+        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
     }
 
     /**
@@ -41,6 +41,6 @@ public class Auto extends Vehiculo {
      */
     @Override
     public int obtenerCostoMantenimiento() {
-        return COSTO_RUEDA_AUTO * this.getCantidadRuedas() + COSTO_LITRO * this.getCapacidadGasolina() + (int)this.kilometraje / KM_POR_COSTO * COSTO_MIL_KM;
+        return COSTO_RUEDA_AUTO * this.getCantidadRuedas() + COSTO_LITRO * this.getCapacidadGasolina() + (int)this.getKilometraje() / KM_POR_COSTO * COSTO_MIL_KM;
     }
 }
