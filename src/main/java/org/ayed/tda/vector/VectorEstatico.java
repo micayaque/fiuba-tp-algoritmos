@@ -14,7 +14,10 @@ public class VectorEstatico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorEstatico(int tamanio) {
-        // Implementar.
+        if(tamanio < 0) throw new ExcepcionVector("El tamaño no puede ser negativo.");
+        this.datos = (T[]) new Object[tamanio];
+        this.tamanioFisico = tamanio;
+        this.tamanioLogico = 0;
     }
 
     /**
@@ -26,7 +29,11 @@ public class VectorEstatico<T> {
      */
     @SuppressWarnings("unchecked")
     public VectorEstatico(VectorEstatico<T> vectorEstatico) {
-        // Implementar.
+        if (vectorEstatico == null) throw new ExcepcionVector("El vector no puede ser nulo.");
+        this.tamanioFisico = vectorEstatico.tamanioFisico;
+        this.tamanioLogico = vectorEstatico.tamanioLogico;
+        this.datos = (T[]) new Object[vectorEstatico.tamanioFisico];
+        for (int i = 0; i < this.tamanioLogico; i++) this.datos[i] = vectorEstatico.datos[i];
     }
 
     /**
@@ -36,7 +43,9 @@ public class VectorEstatico<T> {
      * @throws ExcepcionVector si el vector está lleno.
      */
     public void agregar(T dato) {
-        // Implementar.
+        if (this.tamanioLogico == this.tamanioFisico) throw new ExcepcionVector("El vector está lleno.");
+        datos[this.tamanioLogico] = dato;
+        this.tamanioLogico++;
     }
 
     /**
@@ -59,7 +68,13 @@ public class VectorEstatico<T> {
      *                         o si el índice no es válido.
      */
     public void agregar(T dato, int indice) {
-        // Implementar.
+        if (this.tamanioLogico == this.tamanioFisico) throw new ExcepcionVector("El vector está lleno.");
+        if (indice < 0 || indice > this.tamanioLogico) throw new ExcepcionVector("El índice no es válido.");
+        for (int i = this.tamanioLogico; i > indice; i--) {
+            this.datos[i] = this.datos[i - 1];
+        }
+        this.datos[indice] = dato;
+        this.tamanioLogico++;
     }
 
     /**
@@ -69,8 +84,11 @@ public class VectorEstatico<T> {
      * @throws ExcepcionVector si el vector está vacío.
      */
     public T eliminar() {
-        // Implementar.
-        return (T) new Object();
+        if (this.tamanioLogico == 0) throw new ExcepcionVector("El vector está vacío.");
+        T datoEliminado = this.datos[tamanioLogico - 1];
+        this.datos[tamanioLogico - 1] = null;
+        this.tamanioLogico--;
+        return datoEliminado;
     }
 
     /**
@@ -93,8 +111,15 @@ public class VectorEstatico<T> {
      *                         o si el índice no es válido.
      */
     public T eliminar(int indice) {
-        // Implementar.
-        return (T) new Object();
+        if (this.tamanioLogico == 0) throw new ExcepcionVector("El vector está vacío.");
+        if (indice < 0 || indice >= this.tamanioLogico) throw new ExcepcionVector("El índice no es válido.");
+        T datoEliminado = this.datos[indice];
+        for (int i = indice; i < this.tamanioLogico - 1; i++) {
+            this.datos[i] = this.datos[i + 1];
+        }
+        this.datos[this.tamanioLogico - 1] = null;
+        this.tamanioLogico--;
+        return datoEliminado;
     }
 
     /**
@@ -107,8 +132,8 @@ public class VectorEstatico<T> {
      * @throws ExcepcionVector si el índice no es válido.
      */
     public T dato(int indice) {
-        // Implementar.
-        return (T) new Object();
+        if (indice < 0 || indice >= this.tamanioLogico) throw new ExcepcionVector("El índice no es válido.");
+        return this.datos[indice];
     }
 
     /**
@@ -121,7 +146,8 @@ public class VectorEstatico<T> {
      * @throws ExcepcionVector si el índice no es válido.
      */
     public void modificarDato(T dato, int indice) {
-        // Implementar.
+        if (indice < 0 || indice >= this.tamanioLogico) throw new ExcepcionVector("El índice no es válido.");
+        this.datos[indice] = dato;
     }
 
     /**
@@ -130,8 +156,7 @@ public class VectorEstatico<T> {
      * @return el tamaño del vector.
      */
     public int tamanio() {
-        // Implementar.
-        return 0;
+        return this.tamanioLogico;
     }
 
     /**
@@ -140,8 +165,7 @@ public class VectorEstatico<T> {
      * @return el tamaño máximo del vector.
      */
     public int tamanioMaximo() {
-        // Implementar.
-        return 0;
+        return this.tamanioFisico;
     }
 
     /**
@@ -150,7 +174,6 @@ public class VectorEstatico<T> {
      * @return true si el vector está vacío.
      */
     public boolean vacio() {
-        // Implementar.
-        return true;
+        return this.tamanioLogico == 0;
     }
 }

@@ -1,12 +1,13 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/cGHEVCeI)
-# TPG - 2c2025 - Manejando por la ciudad - Grupo NOMBRE
+# TPG - 2c2025 - Manejando por la ciudad - Grupo GraphTheftAuto
 
 ## Integrantes:
 
-1. APELLIDO, NOMBRE - PADRÓN (Delegado)
-2. APELLIDO, NOMBRE - PADRÓN
-3. APELLIDO, NOMBRE - PADRÓN
-4. APELLIDO, NOMBRE - PADRÓN
+1. YAQUE, MICAELA - 103577 (Delegado)
+2. HERRERA VILORIA, SAMUEL EDUARDO - 112861
+3. QUISPE, INTI NAHUEL ALFREDO - 107013
+4. SCHAPIRA, FRANCO ALBERTO - 103462
+5. FUCCI, MARCO - 109953
 
 ## Entregables:
 
@@ -36,7 +37,7 @@ mvn package
 mvn test
 ```
 
-## Aclaraciones para el corrector
+<!-- ## Aclaraciones para el corrector
 
 Si necesitan aclarar o justificar alguna decisión de implementación,
-lo pueden hacer escribiendo en esta sección del README.
+lo pueden hacer escribiendo en esta sección del README. -->
