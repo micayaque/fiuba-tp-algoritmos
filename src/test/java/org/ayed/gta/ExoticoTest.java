@@ -9,18 +9,18 @@ class ExoticoTest {
 
     @Test
     void Exotico_constructor_instanciaCorrectaConRuedas() {
-        exotico = new Exotico("Exotico1", 750000, 70, 50, 343, 6);
+        exotico = new Exotico("Exotico1", 750000, 70, 50, 343, 6, "MarcaExotica");
         
         assertEquals("Exotico1", exotico.getNombre());
         assertEquals(750000, exotico.getPrecio());
         assertEquals(70, exotico.getCapacidadGasolina());
-        assertEquals(50, exotico.kilometraje);
+        assertEquals(50, exotico.getKilometraje());
         assertEquals(6, exotico.getCantidadRuedas());
     }
 
     @Test
     void Exotico_getCantidadRuedas_devuelveValorVariable() {
-        exotico = new Exotico("Exotico2", 100, 10, 0, 30, 3);
+        exotico = new Exotico("Exotico2", 100, 10, 0, 30, 3, "MarcaExotica");
         assertEquals(3, exotico.getCantidadRuedas());
     }
 
@@ -31,7 +31,7 @@ class ExoticoTest {
         // Gasolina: 1 * 10 = 10
         // KM Fijo: 100
         // Total = 60 + 10 + 100 = 170
-        exotico = new Exotico("Exotico3", 100, 10, 0, 30, 3);
+        exotico = new Exotico("Exotico3", 100, 10, 0, 30, 3, "MarcaExotica");
         assertEquals(170, exotico.obtenerCostoMantenimiento());
     }
 
@@ -41,7 +41,7 @@ class ExoticoTest {
         // Gasolina: 10
         // KM Fijo: 100 (No importa el kilometraje, siempre es 100)
         // Total = 60 + 10 + 100 = 170
-        exotico = new Exotico("Exotico4", 100, 10, 99999, 30, 3);
+        exotico = new Exotico("Exotico4", 100, 10, 99999, 30, 3, "MarcaExotica");
         assertEquals(170, exotico.obtenerCostoMantenimiento());
     }
     
@@ -52,7 +52,7 @@ class ExoticoTest {
         // Gasolina: 1 * 70 = 70
         // KM Fijo: 100
         // Total = 210 + 70 + 100 = 380
-        exotico = new Exotico("Exotico5", 750000, 70, 50, 343, 6);
+        exotico = new Exotico("Exotico5", 750000, 70, 50, 343, 6, "MarcaExotica");
         assertEquals(380, exotico.obtenerCostoMantenimiento());
     }
 }
