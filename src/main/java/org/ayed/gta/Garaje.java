@@ -234,21 +234,26 @@ public class Garaje {
                 String[] datosVehiculo = linea.split(",");
                 String nombre = datosVehiculo[0].trim();
                 int precio = Integer.parseInt(datosVehiculo[1].trim());
+                String tipoString = datosVehiculo[2].trim().toUpperCase(); // "AUTO", "MOTO", etc.
+                int cantidadRuedas = Integer.parseInt(datosVehiculo[3].trim());
                 int capacidadGasolina = Integer.parseInt(datosVehiculo[4].trim());
-                String tipo_vehiculo = datosVehiculo[2].trim();
                 double kilometraje = Double.parseDouble(datosVehiculo[5].trim());
                 double velocidadMaxima = Double.parseDouble(datosVehiculo[6].trim());
                 String marca = datosVehiculo[7].trim();
-                if(!tipo_vehiculo.equalsIgnoreCase("AUTO") && !tipo_vehiculo.equalsIgnoreCase("MOTO") && !tipo_vehiculo.equalsIgnoreCase("EXOTICO")) 
-                    throw new ExcepcionGaraje("Tipo de vehículo inválido: ");
-                if (tipo_vehiculo.equalsIgnoreCase("AUTO")) {
+                TipoVehiculo tipo = TipoVehiculo.valueOf(tipoString);
+                switch (tipo) {
+                case AUTO:
                     v = new Auto(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
-                } else if (tipo_vehiculo.equalsIgnoreCase("MOTO")) {
+                    break;
+                case MOTO:
                     v = new Moto(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
-                } else if (tipo_vehiculo.equalsIgnoreCase("EXOTICO")) {
-                    int cantidadRuedas = Integer.parseInt(datosVehiculo[8].trim());
+                    break;
+                case EXOTICO:
                     v = new Exotico(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, cantidadRuedas, marca);
+                    break;
                 }
+            } catch (IllegalArgumentException e) {
+                System.out.println("Error: Tipo de vehículo desconocido: " + linea);
             } catch (Exception e) {
                 System.out.println("Error en el formato: " + linea);
             }

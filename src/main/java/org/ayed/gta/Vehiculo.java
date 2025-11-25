@@ -11,6 +11,8 @@ public abstract class Vehiculo {
 
     private double gasolinaActual;
 
+    protected TipoVehiculo tipo;
+
     private String marca;
 
     /**
@@ -21,10 +23,10 @@ public abstract class Vehiculo {
      * @param nombre            El nombre del vehículo.
      * @param precio            El valor del vehículo.
      * @param capacidadGasolina La capacidad del tanque de gasolina en litros.
-     * @param kilometraje      El kilometraje del vehículo.
+     * @param kilometraje       El kilometraje del vehículo.
      * @param velocidadMaxima   La velocidad máxima del vehículo.
      */
-    public Vehiculo(String nombre, int precio, int capacidadGasolina,  double kilometraje, double velocidadMaxima, String marca) {
+    public Vehiculo(String nombre, int precio, int capacidadGasolina,  double kilometraje, double velocidadMaxima, String marca, TipoVehiculo tipo) {
         this.nombre = nombre;
         this.precio = precio;
         this.capacidadGasolina = capacidadGasolina;
@@ -32,6 +34,11 @@ public abstract class Vehiculo {
         this.velocidadMaxima = velocidadMaxima;
         this.gasolinaActual = 0;
         this.marca = marca;
+        this.tipo = tipo;
+    }
+
+    public TipoVehiculo getTipo() {
+        return this.tipo;
     }
 
     public String getMarca() {
@@ -137,12 +144,13 @@ public abstract class Vehiculo {
      * @return Un String con formato CSV.
      */
     public String infoExportar() {
-        String informacionVehiculo = this.getNombre() + ", " +
-                this.getPrecio() + ", " +
-                this.getCantidadRuedas() + ", " +
-                this.getCapacidadGasolina() + "\n" +
-                this.kilometraje + ", " +
-                this.velocidadMaxima + "\n";
-        return informacionVehiculo;
+        return this.getNombre() + ", " +
+               this.getPrecio() + ", " +
+               this.tipo.name() + ", " +
+               this.getCantidadRuedas() + ", " +
+               this.getCapacidadGasolina() + ", " +
+               this.getKilometraje() + ", " +
+               this.getVelocidadMaxima() + ", " +
+               this.getMarca() + "\n";
     }
 }
