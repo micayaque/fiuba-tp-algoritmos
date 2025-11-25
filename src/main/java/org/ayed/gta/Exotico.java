@@ -6,9 +6,9 @@ public class Exotico extends Vehiculo {
     private static final int COSTO_FIJO_KM_EXOTICO = 100;
     
     public Exotico(String nombre, int precio, int capacidadGasolina, double kilometraje, double velocidadMaxima, int cantidadRuedas, String marca) {
-        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
+        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca, TipoVehiculo.EXOTICO);
         this.cantidadRuedas = cantidadRuedas;
-    }
+    }    
 
     public int costoPorRueda() {
         int n = this.cantidadRuedas;

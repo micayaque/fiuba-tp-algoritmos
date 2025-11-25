@@ -18,7 +18,7 @@ public class Auto extends Vehiculo {
      * @param velocidadMaxima   La velocidad máxima del vehículo.
      */
     public Auto(String nombre, int precio, int capacidadGasolina, double kilometraje, double velocidadMaxima, String marca) {
-        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
+        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca, TipoVehiculo.AUTO);
     }
 
     /**

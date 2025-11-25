@@ -7,7 +7,7 @@ public class Moto extends Vehiculo {
     private static final int KM_POR_COSTO = 500;
 
     public Moto(String nombre, int precio, int capacidadGasolina, double kilometraje, double velocidadMaxima, String marca) {
-        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
+        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca, TipoVehiculo.MOTO);
     }
 
     @Override
