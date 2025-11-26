@@ -168,67 +168,79 @@ public class Garaje {
     }
 
     /**
-     * Exporta la información del garaje en un archivo CSV.
-     * Pre: La ruta del archivo debe ser válida.
-     * Post: Se crea un archivo CSV con la información del garaje y sus vehículos.
-     * @param ruta la ruta del archivo CSV.
-     * @throws ExcepcionGaraje si ocurre un error al escribir el archivo.
+     * genera un String con toda la informacion del garaje lista para ser guardada en un archivo
+     * @return un String con formato CSV que representa el estado del objeto
      */
-    public void exportarCSV(String ruta) {
-        try {
-            FileWriter archivo = new FileWriter(ruta);
-            archivo.write(this.capacidad + ", " + this.creditos + ",\n");
-            for (int i = 0; i < this.vehiculos.tamanio(); i++) {
-                Vehiculo v = this.vehiculos.dato(i);
-                archivo.write(v.infoExportar());
+    public String generarDataParaGuardado() {
+        StringBuilder sb = new StringBuilder();
+        //cabecera del garaje
+        sb.append(this.capacidad).append(", ").append(this.creditos).append(",\n");
+        //vehiculos en el garaje
+        for (int i = 0; i < this.vehiculos.tamanio(); i++) {
+            Vehiculo vehiculoAGuardar = this.vehiculos.dato(i);
+            sb.append(vehiculoAGuardar.infoExportar());
+        }
+        //vehiculos en zona de espera
+        sb.append("EN ZONA DE ESPERA:"); // marco que lo siguiente estan en zona de espera
+        Cola<Vehiculo> colaAuxiliar = new Cola<>(this.zonaDeEspera);
+        while (!colaAuxiliar.vacio()) {
+            Vehiculo actual = colaAuxiliar.eliminar(); //se elimina de la cola y se guarda en actual
+            sb.append(actual.infoExportar()); //se agrega
+        }
+        return sb.toString();
+
+    }
+
+    /**
+     * Restaura el estado del garaje leyendo desde un escaner ya abierto
+     * el metodo asume que el puntero del escaner esta al inicio de los datos
+     * @param scanner el scanner que viene desde la clase Juego
+     */
+    public void restaurarEstado(Scanner scanner){
+        if (scanner.hasNextLine()) {
+            procesarPrimeraLinea(scanner.nextLine().trim());
+        }
+        boolean modoZonaDeEspera = false;
+
+        while(scanner.hasNextLine()) {
+            String linea = scanner.nextLine().trim();
+            if (linea.equals("EN ZONA DE ESPERA:")) {
+                modoZonaDeEspera = true;
+            } else if(!linea.isEmpty()) {
+                procesarLineaVehiculo(linea, modoZonaDeEspera);
             }
-            archivo.write("EN ZONA DE ESPERA:\n");
-            Cola<Vehiculo> colaAuxiliar = new Cola<>(this.zonaDeEspera);
-            while (!colaAuxiliar.vacio()) {
-                Vehiculo actual = colaAuxiliar.eliminar();
-                archivo.write(actual.infoExportar());
-            }
-            archivo.close();
-        } catch (java.io.IOException e) {
-            throw new ExcepcionGaraje("Error al exportar el garaje al archivo CSV.");
         }
     }
 
     /**
-     * Carga un garaje a partir de un archivo CSV. El garaje debe estar previamente inicializado.
-     * Pre: El archivo CSV existe y debe tener el formato correcto.
-     * Post: Se carga la información del garaje y sus vehículos desde el archivo CSV.
-     * @param ruta la ruta del archivo CSV.
-     * @throws ExcepcionGaraje si ocurre un error al leer el archivo.
+     * proceda la línea de texto como un vehículo y lo almacena en la lista correspondiente.
+     * @param linea string CSV que representa un vehículo.
+     * @param forzarZonaDeEspera Indica si se ha activado el modo de carga en zona de espera
      */
-    public void cargarDesdeCSV(String ruta) {
-        try {
-            FileReader archivo = new FileReader(ruta);
-            Scanner scanner = new Scanner(archivo);
-            if (scanner.hasNextLine()) {
-                procesarPrimeraLinea(scanner);
+    private void procesarLineaVehiculo(String linea, boolean forzarZonaDeEspera) {
+        Vehiculo vehiculoResultante = crearVehiculoDesdeCSV(linea);
+
+        if (vehiculoResultante != null) {
+            // veo el espacio de garaje y si hay zona de espera
+            boolean hayEspacio = this.vehiculos.tamanio() < this.capacidad;
+            boolean debeIrAlPrincipal = !forzarZonaDeEspera && hayEspacio;
+
+            if (debeIrAlPrincipal) {
+                this.vehiculos.agregar(vehiculoResultante);
+            } else {
+                // si garage esta lleno el vehiculo ira a zona de espera
+                this.zonaDeEspera.agregar(vehiculoResultante);
             }
-            boolean estaEnZonaDeEspera = false;
-            while (scanner.hasNextLine()) {
-                String linea = scanner.nextLine().trim();
-                if (linea.startsWith("EN ZONA DE ESPERA:")) estaEnZonaDeEspera = true;
-                if (!linea.isEmpty() && !linea.startsWith("EN ZONA DE ESPERA:")) {
-                    Vehiculo v = crearVehiculoDesdeCSV(linea);             
-                    if (v != null) {
-                        if (estaEnZonaDeEspera) this.zonaDeEspera.agregar(v);
-                        else this.vehiculos.agregar(v);
-                    }
-                }
-            }
-            scanner.close();
-            archivo.close();
-        } catch (java.io.IOException e) {
-            throw new ExcepcionGaraje("Error al leer el archivo: " + ruta);
         }
     }
 
+
+
+    /**
+     * Convierte una linea de CSV en un objeto Vehiculo
+     */
     private Vehiculo crearVehiculoDesdeCSV(String linea) {
-        Vehiculo v = null;
+        Vehiculo vehiculoResultante = null;
         if(!linea.isEmpty()) {
             try {
                 String[] datosVehiculo = linea.split(",");
@@ -243,13 +255,13 @@ public class Garaje {
                 TipoVehiculo tipo = TipoVehiculo.valueOf(tipoString);
                 switch (tipo) {
                 case AUTO:
-                    v = new Auto(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
+                    vehiculoResultante = new Auto(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
                     break;
                 case MOTO:
-                    v = new Moto(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
+                    vehiculoResultante = new Moto(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
                     break;
                 case EXOTICO:
-                    v = new Exotico(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, cantidadRuedas, marca);
+                    vehiculoResultante = new Exotico(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, cantidadRuedas, marca);
                     break;
                 }
             } catch (IllegalArgumentException e) {
@@ -258,17 +270,22 @@ public class Garaje {
                 System.out.println("Error en el formato: " + linea);
             }
         }
-        return v;
+        return vehiculoResultante;
     }
 
-    private void procesarPrimeraLinea(Scanner scanner) {
-        String linea = scanner.nextLine().trim();
-        if (!linea.isEmpty()) {
+    /**
+     * procesa la primer linea con formato CAPACIDAD, CREDITOS
+     */
+    private void procesarPrimeraLinea(String linea) {
+
+        if (linea != null && !linea.isEmpty()) {
             try {
                 String[] datosGaraje = linea.split(",");
                 this.capacidad = Integer.parseInt(datosGaraje[0].trim());
                 this.creditos = Double.parseDouble(datosGaraje[1].trim());
+
                 this.vehiculos = new Vector<>();
+                this.zonaDeEspera = new Cola<>();
             } catch (Exception e) {
                 throw new ExcepcionGaraje("Error al procesar la primera línea del archivo CSV: " + linea);
             }
