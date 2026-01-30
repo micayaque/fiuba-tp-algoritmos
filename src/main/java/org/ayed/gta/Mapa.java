@@ -63,7 +63,8 @@ public class Mapa {
         do {
             this.filaDestino = random.nextInt(this.filas);
             this.colDestino  = random.nextInt(this.columnas);
-        } while (this.mapa[filaDestino][colDestino] != TipoCasillero.CALLE);
+        } while (this.mapa[filaDestino][colDestino] != TipoCasillero.CALLE 
+            || (filaDestino == filaInicio && colDestino == colInicio));
 
         this.mapa[filaInicio][colInicio] = TipoCasillero.INICIO;
         this.mapa[filaDestino][colDestino] = TipoCasillero.DESTINO;
