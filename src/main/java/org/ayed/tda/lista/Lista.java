@@ -216,6 +216,25 @@ public class Lista<T> {
     public boolean vacio() {
         return this.cantidadDatos == 0;
     }
+    
+    /**
+     * Evalua si un dato se encuenta en la lista
+     * @return true si efectivamente se encuentra en la lista.
+     */
+    public boolean contiene(T valor) {
+      boolean respuesta = false;
+      Nodo<T> actual = primero;
+
+      while (actual != null) {
+          if (actual.dato.equals(valor)) {
+              respuesta = true;
+          }
+          actual = actual.siguiente;
+      }
+
+      return respuesta;
+  }
+
 
     /**
      * Obtiene un iterador bidireccional posicionado
@@ -243,4 +262,21 @@ public class Lista<T> {
         if (indice < 0 || indice > this.cantidadDatos) throw new ExcepcionLista("Indice inválido");
         return new IteradorLista<>(this, indice);
     }
+    //--------------------------------------------------------------------------
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("[");
+
+        Nodo<T> actual = this.primero;
+        while (actual != null) {
+            sb.append(actual.dato);  // usa el toString() del dato
+            if (actual.siguiente != null) sb.append(" -> ");
+            actual = actual.siguiente;
+        }
+
+        sb.append("]");
+        return sb.toString();
+    }
+
 }

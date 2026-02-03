@@ -16,12 +16,16 @@ public class Grafo<T> {
     protected final Map<T, Map<T, Integer>> adyacencias;
     protected static final int INFINITO = 99999; // Ajustar si es necesario.
     protected static final int SIN_PESO = 1; // Ajustar si es necesario.
+    
+    protected  int cantidadVertices;
 
     /**
      * Constructor de Grafo.
      */
     public Grafo() {
         adyacencias = new HashMap<>();
+        
+        cantidadVertices = 0;
     }
 
     /**
@@ -35,6 +39,8 @@ public class Grafo<T> {
         if (grafo == null) {
             throw new ExcepcionGrafo("El grafo no puede ser nulo.");
         }
+        this.cantidadVertices = grafo.cantidadVertices;
+        
         adyacencias = new HashMap<>();
         for (T vertice : grafo.adyacencias.keySet()) {
             adyacencias.put(vertice, new HashMap<>(grafo.obtenerAdyacentes(vertice)));
@@ -58,6 +64,7 @@ public class Grafo<T> {
             throw new ExcepcionGrafo("El vértice ya existe.");
         }
         adyacencias.put(vertice, new HashMap<>());
+        cantidadVertices ++;
     }
 
     /**
@@ -76,6 +83,7 @@ public class Grafo<T> {
         for (Map<T, Integer> adyacente : adyacencias.values()) {
             adyacente.remove(vertice);
         }
+        cantidadVertices --;
     }
 
     /**
@@ -148,5 +156,12 @@ public class Grafo<T> {
             throw new ExcepcionGrafo("El vértice no existe.");
         }
         return adyacencias.get(vertice);
+    }
+    
+    /**
+     * 
+     */
+    public int obtenerCantidadVertices() {
+      return cantidadVertices;
     }
 }
