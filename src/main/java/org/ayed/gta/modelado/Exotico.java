@@ -1,4 +1,6 @@
-package org.ayed.gta;
+package org.ayed.gta.modelado;
+
+import org.ayed.gta.util.TipoVehiculo;
 
 public class Exotico extends Vehiculo {
     private int cantidadRuedas;
@@ -16,12 +18,12 @@ public class Exotico extends Vehiculo {
     }
 
     @Override
-    public int getCantidadRuedas() {
+    public int obtenerCantidadRuedas() {
         return this.cantidadRuedas;
     }
 
     @Override
     public int obtenerCostoMantenimiento() {
-        return this.costoPorRueda() + COSTO_LITRO * this.getCapacidadGasolina() + COSTO_FIJO_KM_EXOTICO;
+        return this.costoPorRueda() + COSTO_LITRO * this.obtenerCapacidadGasolina() + COSTO_FIJO_KM_EXOTICO;
     }
 }
