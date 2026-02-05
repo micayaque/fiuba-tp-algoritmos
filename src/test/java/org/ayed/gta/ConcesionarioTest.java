@@ -1,5 +1,7 @@
 package org.ayed.gta;
 
+import org.ayed.gta.modelado.Concesionario;
+import org.ayed.gta.modelado.Vehiculo;
 import org.ayed.tda.lista.Lista;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,15 +29,15 @@ class ConcesionarioTest {
         Lista<Vehiculo> resultados = concesionario.buscarPorNombre("Peugeot 30");
         
         assertEquals(2, resultados.tamanio());
-        assertEquals("Peugeot 306", resultados.dato(0).getNombre());
-        assertEquals("Peugeot 308", resultados.dato(1).getNombre());
+        assertEquals("Peugeot 306", resultados.dato(0).obtenerNombre());
+        assertEquals("Peugeot 308", resultados.dato(1).obtenerNombre());
     }
 
     @Test
     void buscarPorNombre_encuentraUnResultadoExacto() {
         Lista<Vehiculo> resultados = concesionario.buscarPorNombre("Karin Sultan");
         assertEquals(1, resultados.tamanio());
-        assertEquals("Karin Sultan", resultados.dato(0).getNombre());
+        assertEquals("Karin Sultan", resultados.dato(0).obtenerNombre());
     }
 
     @Test
@@ -64,15 +66,15 @@ class ConcesionarioTest {
         Lista<Vehiculo> resultados = concesionario.buscarPorMarca("Pegassi");
         
         assertEquals(2, resultados.tamanio());
-        assertEquals("Pegassi Zentorno", resultados.dato(0).getNombre());
-        assertEquals("Pegassi Bati 801", resultados.dato(1).getNombre());
+        assertEquals("Pegassi Zentorno", resultados.dato(0).obtenerNombre());
+        assertEquals("Pegassi Bati 801", resultados.dato(1).obtenerNombre());
     }
 
     @Test
     void buscarPorMarca_encuentraUnResultado() {
         Lista<Vehiculo> resultados = concesionario.buscarPorMarca("Vapid");
         assertEquals(1, resultados.tamanio());
-        assertEquals("Vapid Dominator", resultados.dato(0).getNombre());
+        assertEquals("Vapid Dominator", resultados.dato(0).obtenerNombre());
     }
 
     @Test
@@ -88,7 +90,7 @@ class ConcesionarioTest {
         Vehiculo comprado = concesionario.comprarVehiculo("Karin Sultan");
         
         assertNotNull(comprado);
-        assertEquals("Karin Sultan", comprado.getNombre());
+        assertEquals("Karin Sultan", comprado.obtenerNombre());
     }
 
     @Test

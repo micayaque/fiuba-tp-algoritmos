@@ -3,6 +3,8 @@ package org.ayed.gta;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.ayed.gta.modelado.Exotico;
+
 class ExoticoTest {
 
     private Exotico exotico;
@@ -11,17 +13,17 @@ class ExoticoTest {
     void Exotico_constructor_instanciaCorrectaConRuedas() {
         exotico = new Exotico("Exotico1", 750000, 70, 50, 343, 6, "MarcaExotica");
         
-        assertEquals("Exotico1", exotico.getNombre());
-        assertEquals(750000, exotico.getPrecio());
-        assertEquals(70, exotico.getCapacidadGasolina());
-        assertEquals(50, exotico.getKilometraje());
-        assertEquals(6, exotico.getCantidadRuedas());
+        assertEquals("Exotico1", exotico.obtenerNombre());
+        assertEquals(750000, exotico.obtenerPrecio());
+        assertEquals(70, exotico.obtenerCapacidadGasolina());
+        assertEquals(50, exotico.obtenerKilometraje());
+        assertEquals(6, exotico.obtenerCantidadRuedas());
     }
 
     @Test
     void Exotico_getCantidadRuedas_devuelveValorVariable() {
         exotico = new Exotico("Exotico2", 100, 10, 0, 30, 3, "MarcaExotica");
-        assertEquals(3, exotico.getCantidadRuedas());
+        assertEquals(3, exotico.obtenerCantidadRuedas());
     }
 
     @Test
