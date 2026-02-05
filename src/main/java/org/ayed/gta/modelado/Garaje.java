@@ -18,7 +18,7 @@ public class Garaje {
 
     private int capacidad;
     private Vector<Vehiculo> vehiculos;
-    private double creditos;
+    private int creditos;
 
     private Cola<Vehiculo> zonaDeEspera;
 
@@ -33,7 +33,7 @@ public class Garaje {
     }
 
     public void cargaMasiva() {
-        double costoCarga = 0;
+        int costoCarga = 0;
         for (int i = 0; i < this.vehiculos.tamanio(); i++) costoCarga += (this.vehiculos.dato(i).obtenerCapacidadGasolina() - this.vehiculos.dato(i).obtenerGasolinaActual());
         if (costoCarga > this.creditos) throw new ExcepcionGaraje("No hay créditos suficientes para cargar todos los vehículos.");
         for (int i = 0; i < this.vehiculos.tamanio(); i++) this.creditos -= this.vehiculos.dato(i).cargarTanqueCompleto();
@@ -55,7 +55,7 @@ public class Garaje {
      * Post: Se obtiene la cantidad de créditos disponibles.
      * @return la cantidad de créditos disponibles.
      */
-    public double getCreditos() {
+    public int getCreditos() {
         return creditos;
     }
 
@@ -293,7 +293,7 @@ public class Garaje {
             try {
                 String[] datosGaraje = linea.split(",");
                 this.capacidad = Integer.parseInt(datosGaraje[0].trim());
-                this.creditos = Double.parseDouble(datosGaraje[1].trim());
+                this.creditos = Integer.parseInt(datosGaraje[1].trim());
                 this.vehiculos = new Vector<>();
             } catch (Exception e) {
                 throw new ExcepcionGaraje("Error al procesar la primera línea del archivo CSV: " + linea);
