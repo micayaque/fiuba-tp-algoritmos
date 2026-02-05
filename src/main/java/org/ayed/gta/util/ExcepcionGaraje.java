@@ -1,4 +1,6 @@
-package org.ayed.gta;
+package org.ayed.gta.util;
+
+import org.ayed.gta.modelado.Garaje;
 
 public class ExcepcionGaraje extends RuntimeException {
     /**
