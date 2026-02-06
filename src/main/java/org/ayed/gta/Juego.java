@@ -36,13 +36,13 @@ public class Juego {
             System.out.print("Ingrese su nombre de usuario: ");
             String nombre = scanner.nextLine().toLowerCase();
 
-            File archivoPartida = new File(nombre + ".save");
+            File archivoPartida = new File(nombre + ".csv");
             if (archivoPartida.exists()) {
                 System.out.print("¿Desea cargar la partida guardada? (S/N): ");
                 String respuesta = validarRespuestaSN();
                 if (respuesta.equals("S")) {
                     this.jugador = new Jugador(nombre);
-                    persistenciaPartida.cargarPartida(this.jugador, nombre + ".save");
+                    persistenciaPartida.cargarPartida(this.jugador, nombre + ".csv");
                 } else {
                     this.jugador = new Jugador(nombre);
                 }

@@ -288,15 +288,22 @@ public class Garaje {
     }
 
     private void procesarPrimeraLinea(Scanner scanner) {
-        String linea = scanner.nextLine().trim();
-        if (!linea.isEmpty()) {
+        String linea = "";
+        boolean encontrado = false;
+        
+        while (scanner.hasNextLine() && !encontrado) {
+            linea = scanner.nextLine().trim();
+            if (linea.startsWith("GARAJE,")) encontrado = true;
+        }
+        
+        if (!linea.isEmpty() && linea.startsWith("GARAJE,")) {
             try {
                 String[] datosGaraje = linea.split(",");
-                this.capacidad = Integer.parseInt(datosGaraje[0].trim());
-                this.creditos = Integer.parseInt(datosGaraje[1].trim());
+                this.capacidad = Integer.parseInt(datosGaraje[1].trim());
+                this.creditos = Integer.parseInt(datosGaraje[2].trim());
                 this.vehiculos = new Vector<>();
             } catch (Exception e) {
-                throw new ExcepcionGaraje("Error al procesar la primera línea del archivo CSV: " + linea);
+                throw new ExcepcionGaraje("Error al procesar la línea del garaje: " + linea);
             }
         }
     }

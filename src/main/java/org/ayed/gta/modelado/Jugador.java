@@ -43,6 +43,10 @@ public class Jugador {
         this.dinero += monto;
     }
 
+    public void establecerDinero(double monto) {
+        this.dinero = monto;
+    }
+
     public void agregarVehiculo(Vehiculo v) {
         this.garaje.agregarVehiculo(v);
     }
@@ -62,4 +66,6 @@ public class Jugador {
     public void avanzarDia() {
         this.diaActual++;
     }
+
+    
 }
