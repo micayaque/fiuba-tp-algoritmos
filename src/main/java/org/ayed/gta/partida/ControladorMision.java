@@ -43,9 +43,10 @@ public class ControladorMision {
 
                 if (victoria) {
                     System.out.println("\n🎉 ¡MISIÓN EXITOSA!");
+                    double plata = dificultad.obtenerRecompensaDinero();
                     int creditos = dificultad.obtenerRecompensaCreditos();
-                    jugador.recibirRecompensa(creditos);
-                    System.out.println("Ganaste " + creditos + " créditos.");
+                    jugador.recibirRecompensa(plata, creditos);
+                    System.out.println("Ganaste $" + plata + " y " + creditos + " créditos.");
                     aplicarRecompensasExtra(jugador);
                 } else {
                     System.out.println("\n❌ MISIÓN FALLIDA.");
@@ -207,7 +208,7 @@ public class ControladorMision {
 
     private void aplicarRecompensasExtra(Jugador jugador) {
         if (this.creditosRecompensaPendiente > 0) {
-            jugador.recibirRecompensa(this.creditosRecompensaPendiente);
+            jugador.recibirRecompensa(0, this.creditosRecompensaPendiente);
             System.out.println("Créditos extra obtenidos: " + this.creditosRecompensaPendiente);
         }
         if (this.exoticoPendiente) {
