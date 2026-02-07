@@ -70,7 +70,7 @@ public class MenuGaraje {
     private void venderVehiculo(Jugador jugador) {
         Vector<Vehiculo> vehiculos = jugador.obtenerGaraje().obtenerVehiculos();
         if (vehiculos.tamanio() == 0) {
-            System.out.println("❌ No tienes vehículos para vender.");
+            System.out.println("❌ No tenés vehículos para vender.");
         } else {
             System.out.println("\nVehículos en el garaje:");
             for (int i = 0; i < vehiculos.tamanio(); i++) {
@@ -79,10 +79,16 @@ public class MenuGaraje {
             }
 
             System.out.print("Seleccione vehículo a vender (0 para cancelar): ");
-            int index = leerNumeroRango(1, vehiculos.tamanio());
+            int index = leerNumeroRango(0, vehiculos.tamanio());
+            boolean salirVenta = false;
 
-            if (index >= 0 && index < vehiculos.tamanio()) {
-                Vehiculo vendido = vehiculos.dato(index);
+            if (index == 0) {
+                System.out.println("ℹ️ Venta cancelada.");
+                salirVenta = true;
+            }
+
+            if (!salirVenta && index > 0 && index <= vehiculos.tamanio()) {
+                Vehiculo vendido = vehiculos.dato(index - 1);
                 double precioVenta = vendido.obtenerPrecio() * 0.6;
                 jugador.eliminarVehiculo(vendido.obtenerNombre());
                 jugador.agregarDinero(precioVenta);
@@ -93,17 +99,18 @@ public class MenuGaraje {
 
     private int leerNumeroRango(int min, int max) {
         String entrada = scanner.nextLine().trim();
+        int resultado = -1;
         try {
             int numero = Integer.parseInt(entrada);
             if (numero < min || numero > max) {
                 System.out.println("❌ Número inválido. Ingrese un número entre " + min + " y " + max + ".");
-                return -1;
+            } else {
+                resultado = numero;
             }
-            return numero;
         } catch (NumberFormatException e) {
             System.out.println("❌ Entrada inválida. Ingrese un número.");
-            return -1;
         }
+        return resultado;
     }
 
     private void cargarGasolina(Jugador jugador) {
@@ -198,12 +205,13 @@ public class MenuGaraje {
 
     private int leerNumero() {
         String entrada = scanner.nextLine().trim();
+        int resultado = -1;
         try {
-            return Integer.parseInt(entrada);
+            resultado = Integer.parseInt(entrada);
         } catch (NumberFormatException e) {
             System.out.println("❌ Entrada inválida. Ingrese un número.");
-            return -1;
         }
+        return resultado;
     }
 
 }
