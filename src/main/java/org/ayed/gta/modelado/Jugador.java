@@ -30,8 +30,7 @@ public class Jugador {
         return garaje; 
     }
 
-    public void recibirRecompensa(double dinero, int creditos) {
-        this.dinero += dinero;
+    public void recibirRecompensa(int creditos) {
         this.garaje.agregarCreditos(creditos);
     }
 
