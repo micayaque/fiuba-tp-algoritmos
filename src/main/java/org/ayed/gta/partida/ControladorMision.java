@@ -5,6 +5,7 @@ import org.ayed.gta.modelado.Jugador;
 import org.ayed.gta.modelado.Vehiculo;
 import org.ayed.gta.util.Coordenada;
 import org.ayed.gta.util.Dificultad;
+import org.ayed.gta.util.ExcepcionGaraje;
 import org.ayed.gta.util.GPS;
 import org.ayed.gta.util.Mapa;
 import org.ayed.gta.util.TipoCasillero;
@@ -19,6 +20,10 @@ public class ControladorMision {
     private final Scanner scanner;
     private Mapa mapaActual;
     private GPS gps;
+    private int creditosRecompensaPendiente;
+    private boolean exoticoPendiente;
+    private static final int CREDITOS_POR_RECOMPENSA = 5;
+    private static final double PROBABILIDAD_EXOTICO = 0.01;
 
     public ControladorMision(Scanner scanner) {
         this.scanner = scanner;
@@ -38,18 +43,13 @@ public class ControladorMision {
 
                 if (victoria) {
                     System.out.println("\n🎉 ¡MISIÓN EXITOSA!");
-                    double plata = dificultad.obtenerRecompensaDinero();
                     int creditos = dificultad.obtenerRecompensaCreditos();
-                    jugador.recibirRecompensa(plata, creditos);
-                    System.out.println("Ganaste $" + plata + " y " + creditos + " créditos.");
-
-                    if (Math.random() < 0.1) {
-                        System.out.println("🎁 ¡INCREÍBLE! Encontraste un vehículo EXÓTICO abandonado.");
-                        Exotico premio = new Exotico("V12 Beast", 50000, 60, 0, 300, 4, "Lamborghini");
-                        jugador.agregarVehiculo(premio);
-                    }
+                    jugador.recibirRecompensa(creditos);
+                    System.out.println("Ganaste " + creditos + " créditos.");
+                    aplicarRecompensasExtra(jugador);
                 } else {
                     System.out.println("\n❌ MISIÓN FALLIDA.");
+                    limpiarRecompensasExtra();
                 }
                 resultado = true;
             }
@@ -113,6 +113,7 @@ public class ControladorMision {
     }
 
     private boolean jugarMision(Dificultad dificultad, Vehiculo vehiculo, Jugador jugador) {
+        prepararRecompensasExtra();
         double tiempoRestante = dificultad.obtenerTiempoLimite();
         Coordenada posActual = new Coordenada(mapaActual.obtenerFilaInicio(), mapaActual.obtenerColInicio());
         Coordenada destino = new Coordenada(mapaActual.obtenerFilaDestino(), mapaActual.obtenerColDestino());
@@ -173,8 +174,7 @@ public class ControladorMision {
                     tiempoRestante -= tiempoGastado;
 
                     if (terreno == TipoCasillero.RECOMPENSA) {
-                        System.out.println("✨ ¡Recompensa recogida! (+$500)");
-                        jugador.recibirRecompensa(500, 0);
+                        registrarRecompensaExtra();
                         mapaActual.establecerCasillero(nF, nC, TipoCasillero.CALLE);
                     }
 
@@ -192,6 +192,39 @@ public class ControladorMision {
             }
         }
         return exito;
+    }
+
+    private void prepararRecompensasExtra() {
+        this.creditosRecompensaPendiente = 0;
+        this.exoticoPendiente = false;
+    }
+
+    private void registrarRecompensaExtra() {
+        this.creditosRecompensaPendiente += CREDITOS_POR_RECOMPENSA;
+        System.out.println("✨ Recompensa recogida (" + CREDITOS_POR_RECOMPENSA + " créditos). Se entregará si completas la misión.");
+        if (!this.exoticoPendiente && Math.random() < PROBABILIDAD_EXOTICO) this.exoticoPendiente = true;
+    }
+
+    private void aplicarRecompensasExtra(Jugador jugador) {
+        if (this.creditosRecompensaPendiente > 0) {
+            jugador.recibirRecompensa(this.creditosRecompensaPendiente);
+            System.out.println("Créditos extra obtenidos: " + this.creditosRecompensaPendiente);
+        }
+        if (this.exoticoPendiente) {
+            System.out.println("🎁 ¡INCREÍBLE! Encontraste un vehículo EXÓTICO.");
+            Exotico premio = new Exotico("V12 Beast", 50000, 60, 0, 300, 4, "Lamborghini");
+            try {
+                jugador.agregarVehiculo(premio);
+            } catch (ExcepcionGaraje e) {
+                System.out.println("⚠ " + e.getMessage());
+            }
+        }
+        limpiarRecompensasExtra();
+    }
+
+    private void limpiarRecompensasExtra() {
+        this.creditosRecompensaPendiente = 0;
+        this.exoticoPendiente = false;
     }
 
     private void mostrarListaVehiculos(Lista<Vehiculo> lista) {
