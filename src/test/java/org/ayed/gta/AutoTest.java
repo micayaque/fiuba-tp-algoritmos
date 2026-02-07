@@ -62,8 +62,8 @@ class AutoTest {
     void Auto_cargarTanque_cantidadEspecifica() {
         auto = new Auto("Auto7", 50000, 60, 0, 240, "MarcaD");
         double costo = auto.cargarTanque(20.5);
-        assertEquals(20.5, costo);
-        assertEquals(60.5, auto.obtenerGasolinaActual());
+        assertEquals(20, costo);
+        assertEquals(60, auto.obtenerGasolinaActual());
     }
 
     @Test

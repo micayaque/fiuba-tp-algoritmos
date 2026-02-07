@@ -54,9 +54,9 @@ class ConcesionarioTest {
     }
 
     @Test
-    void buscarPorNombre_esSensibleAMayusculas() {
+    void buscarPorNombre_noEsSensibleAMayusculas() {
         Lista<Vehiculo> resultados = concesionario.buscarPorNombre("peugeot");
-        assertEquals(0, resultados.tamanio());
+        assertEquals(2, resultados.tamanio());
     }
 
     // --- Tests para buscarPorMarca() ---
