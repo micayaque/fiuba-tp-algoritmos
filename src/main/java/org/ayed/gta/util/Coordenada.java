@@ -32,6 +32,6 @@ public class Coordenada {
 
     @Override
     public int hashCode() {
-        return Objects.hash(fila, columna);
+        return Math.abs(Objects.hash(fila, columna));
     }
 }
