@@ -102,7 +102,7 @@ public class MenuConcesionario {
             Iterador<Vehiculo> itAutos = vehiculos.iterador();
             while (itAutos.haySiguiente()) {
                 Vehiculo v = itAutos.dato();
-                if (v.obtenerTipo() == TipoVehiculo.AUTO) System.out.println("- " + v.obtenerNombre());
+                if (v.obtenerTipo() == TipoVehiculo.AUTO) System.out.println("- " + v.obtenerNombre() + " - $" + v.obtenerPrecio());
                 itAutos.siguiente();
             }
 
@@ -110,7 +110,7 @@ public class MenuConcesionario {
             Iterador<Vehiculo> itMotos = vehiculos.iterador();
             while (itMotos.haySiguiente()) {
                 Vehiculo v = itMotos.dato();
-                if (v.obtenerTipo() == TipoVehiculo.MOTO) System.out.println("- " + v.obtenerNombre());
+                if (v.obtenerTipo() == TipoVehiculo.MOTO) System.out.println("- " + v.obtenerNombre() + " - $" + v.obtenerPrecio());
                 itMotos.siguiente();
             }
 
