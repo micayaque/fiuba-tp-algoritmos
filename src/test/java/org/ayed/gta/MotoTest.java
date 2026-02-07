@@ -3,6 +3,8 @@ package org.ayed.gta;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.ayed.gta.modelado.Moto;
+
 class MotoTest {
 
     private Moto moto;
@@ -10,16 +12,16 @@ class MotoTest {
     @Test
     void Moto_constructor_instanciaCorrecta() {
         moto = new Moto("Moto1", 7000, 30, 450, 160, "MarcaMoto");
-        assertEquals("Moto1", moto.getNombre());
-        assertEquals(7000, moto.getPrecio());
-        assertEquals(30, moto.getCapacidadGasolina());
-        assertEquals(450, moto.getKilometraje());
+        assertEquals("Moto1", moto.obtenerNombre());
+        assertEquals(7000, moto.obtenerPrecio());
+        assertEquals(30, moto.obtenerCapacidadGasolina());
+        assertEquals(450, moto.obtenerKilometraje());
     }
 
     @Test
     void Moto_getCantidadRuedas_devuelveDos() {
         moto = new Moto("Moto2", 7000, 30, 0, 160, "MarcaMoto");
-        assertEquals(2, moto.getCantidadRuedas());
+        assertEquals(2, moto.obtenerCantidadRuedas());
     }
 
     @Test

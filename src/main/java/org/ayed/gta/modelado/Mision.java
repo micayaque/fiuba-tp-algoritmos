@@ -1,6 +1,11 @@
-package org.ayed.gta;
+package org.ayed.gta.modelado;
 
 import java.util.Random;
+
+import org.ayed.gta.util.Dificultad;
+import org.ayed.gta.util.Mapa;
+import org.ayed.gta.util.TipoCasillero;
+import org.ayed.gta.util.TipoVehiculo;
 
 public class Mision {
     private Mapa mapa;
@@ -9,32 +14,28 @@ public class Mision {
 
     public Mision(Dificultad dificultad, String rutaMapa) {
         this.dificultad = dificultad;
-        this.vehiculoRequerido = null;
-        
+        this.vehiculoRequerido = asignarVehiculoRequerido();
         this.mapa = new Mapa(rutaMapa);
-
         this.mapa.agregarItemsAleatorios(dificultad.obtenerCantidadCongestiones(), TipoCasillero.CONGESTION);
         this.mapa.agregarItemsAleatorios(dificultad.obtenerCantidadRecompensas(), TipoCasillero.RECOMPENSA);
-
-        this.asignarVehiculoRequerido();
     }
 
-    private void asignarVehiculoRequerido() {
-        if (this.dificultad == Dificultad.DIFICIL) {
-            Random random = new Random();
-            int sorteo = random.nextInt(3);
-            switch (sorteo) {
-                case 0: 
-                    this.vehiculoRequerido = TipoVehiculo.AUTO;
-                    break;
-                case 1: 
-                    this.vehiculoRequerido = TipoVehiculo.MOTO;
-                    break;
-                case 2: 
-                    this.vehiculoRequerido = TipoVehiculo.EXOTICO;
-                    break;
-            }
+    private TipoVehiculo asignarVehiculoRequerido() {
+        Random random = new Random();
+        int sorteo = random.nextInt(3);
+        TipoVehiculo vehiculo = null;
+        switch (sorteo) {
+            case 0: 
+                vehiculo = TipoVehiculo.AUTO;
+                break;
+            case 1: 
+                vehiculo = TipoVehiculo.MOTO;
+                break;
+            case 2: 
+                vehiculo = TipoVehiculo.EXOTICO;
+                break;
         }
+        return vehiculo;
     }
 
     public Mapa obtenerMapa() {

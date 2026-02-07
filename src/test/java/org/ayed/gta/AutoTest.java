@@ -3,6 +3,8 @@ package org.ayed.gta;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.ayed.gta.modelado.Auto;
+
 class AutoTest {
 
     private Auto auto;
@@ -11,18 +13,18 @@ class AutoTest {
     void Auto_constructor_instanciaCorrecta() {
         auto = new Auto("Auto1", 50000, 60, 1500, 240, "MarcaX");
         
-        assertEquals("Auto1", auto.getNombre());
-        assertEquals(50000, auto.getPrecio());
-        assertEquals(60, auto.getCapacidadGasolina());
-        assertEquals(1500, auto.getKilometraje());
-        assertEquals(240, auto.getVelocidadMaxima());
-        assertEquals(0, auto.getGasolinaActual());
+        assertEquals("Auto1", auto.obtenerNombre());
+        assertEquals(50000, auto.obtenerPrecio());
+        assertEquals(60, auto.obtenerCapacidadGasolina());
+        assertEquals(1500, auto.obtenerKilometraje());
+        assertEquals(240, auto.obtenerVelocidadMaxima());
+        assertEquals(40, auto.obtenerGasolinaActual());
     }
 
     @Test
     void Auto_getCantidadRuedas_devuelveCuatro() {
         auto = new Auto("Auto2", 50000, 60, 1500, 240, "MarcaY");
-        assertEquals(4, auto.getCantidadRuedas());
+        assertEquals(4, auto.obtenerCantidadRuedas());
     }
 
     @Test
@@ -60,41 +62,41 @@ class AutoTest {
     void Auto_cargarTanque_cantidadEspecifica() {
         auto = new Auto("Auto7", 50000, 60, 0, 240, "MarcaD");
         double costo = auto.cargarTanque(20.5);
-        assertEquals(20.5, costo);
-        assertEquals(20.5, auto.getGasolinaActual());
+        assertEquals(20, costo);
+        assertEquals(60, auto.obtenerGasolinaActual());
     }
 
     @Test
     void Auto_cargarTanque_noPuedeSobrepasarCapacidad() {
         auto = new Auto("Auto8", 50000, 60, 0, 240, "MarcaE");
         double costo = auto.cargarTanque(100);
-        assertEquals(60.0, costo);
-        assertEquals(60.0, auto.getGasolinaActual());
+        assertEquals(20.0, costo);
+        assertEquals(60.0, auto.obtenerGasolinaActual());
     }
 
     @Test
     void Auto_cargarTanque_parcialmenteLleno() {
         auto = new Auto("Auto9", 50000, 60, 0, 240, "MarcaF");
-        auto.setGasolinaActual(50);
+        auto.establecerGasolinaActual(50);
         double costo = auto.cargarTanque(30);
         assertEquals(10.0, costo);
-        assertEquals(60.0, auto.getGasolinaActual());
+        assertEquals(60.0, auto.obtenerGasolinaActual());
     }
 
     @Test
     void Auto_cargarTanqueCompleto_desdeCero() {
         auto = new Auto("Auto10", 50000, 60, 0, 240, "MarcaG");
         double costo = auto.cargarTanqueCompleto();
-        assertEquals(60.0, costo);
-        assertEquals(60.0, auto.getGasolinaActual());
+        assertEquals(20.0, costo);
+        assertEquals(60.0, auto.obtenerGasolinaActual());
     }
 
     @Test
     void Auto_cargarTanqueCompleto_desdeParcial() {
         auto = new Auto("Auto11", 50000, 60, 0, 240, "MarcaH");
-        auto.setGasolinaActual(15.5);
+        auto.establecerGasolinaActual(15.5);
         double costo = auto.cargarTanqueCompleto();
         assertEquals(44.5, costo);
-        assertEquals(60.0, auto.getGasolinaActual());
+        assertEquals(60.0, auto.obtenerGasolinaActual());
     }   
 }

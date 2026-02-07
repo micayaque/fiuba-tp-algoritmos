@@ -1,9 +1,11 @@
-package org.ayed.gta;
+package org.ayed.gta.modelado;
 
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.Scanner;
 
+import org.ayed.gta.util.ExcepcionGaraje;
+import org.ayed.gta.util.TipoVehiculo;
 import org.ayed.tda.lista.Cola;
 import org.ayed.tda.vector.Vector;
 
@@ -16,7 +18,7 @@ public class Garaje {
 
     private int capacidad;
     private Vector<Vehiculo> vehiculos;
-    private double creditos;
+    private int creditos;
 
     private Cola<Vehiculo> zonaDeEspera;
 
@@ -31,8 +33,8 @@ public class Garaje {
     }
 
     public void cargaMasiva() {
-        double costoCarga = 0;
-        for (int i = 0; i < this.vehiculos.tamanio(); i++) costoCarga += (this.vehiculos.dato(i).getCapacidadGasolina() - this.vehiculos.dato(i).getGasolinaActual());
+        int costoCarga = 0;
+        for (int i = 0; i < this.vehiculos.tamanio(); i++) costoCarga += (this.vehiculos.dato(i).obtenerCapacidadGasolina() - this.vehiculos.dato(i).obtenerGasolinaActual());
         if (costoCarga > this.creditos) throw new ExcepcionGaraje("No hay créditos suficientes para cargar todos los vehículos.");
         for (int i = 0; i < this.vehiculos.tamanio(); i++) this.creditos -= this.vehiculos.dato(i).cargarTanqueCompleto();
     }
@@ -53,7 +55,7 @@ public class Garaje {
      * Post: Se obtiene la cantidad de créditos disponibles.
      * @return la cantidad de créditos disponibles.
      */
-    public double getCreditos() {
+    public int getCreditos() {
         return creditos;
     }
 
@@ -90,7 +92,7 @@ public class Garaje {
         boolean encontrado = false;
         int i = 0;
         while(!encontrado && i < this.vehiculos.tamanio()){
-            if (this.vehiculos.dato(i).getNombre().equals(nombre)) encontrado = true;
+            if (this.vehiculos.dato(i).obtenerNombre().equals(nombre)) encontrado = true;
             i++;
         }
         return encontrado ? i-1 : NO_ENCONTRADO;
@@ -106,6 +108,10 @@ public class Garaje {
     public void agregarCreditos(int creditos) {
         if(creditos < 0) throw new ExcepcionGaraje("No se pueden agregar créditos negativos.");
         this.creditos += creditos;
+    }
+
+    public void descontarCreditos(double creditos) {
+        this.creditos -= creditos;
     }
 
     /**
@@ -138,7 +144,7 @@ public class Garaje {
     public int obtenerValorTotal() {
         int res = 0;
         for (int i = 0; i < this.vehiculos.tamanio(); i++) {
-            res += this.vehiculos.dato(i).getPrecio();
+            res += this.vehiculos.dato(i).obtenerPrecio();
         }
         return res;
     }
@@ -155,6 +161,22 @@ public class Garaje {
             res += this.vehiculos.dato(i).obtenerCostoMantenimiento();
         }
         return res;
+    }
+
+    /**
+     * Obtiene la cantidad de vehículos en el garaje.
+     * @return la cantidad de vehículos.
+     */
+    public int obtenerTamanio() {
+        return this.vehiculos.tamanio();
+    }
+
+    /**
+     * Obtiene el vector de vehículos.
+     * @return el vector de vehículos.
+     */
+    public Vector<Vehiculo> obtenerVehiculos() {
+        return this.vehiculos;
     }
 
     /**
@@ -240,6 +262,7 @@ public class Garaje {
                 double kilometraje = Double.parseDouble(datosVehiculo[5].trim());
                 double velocidadMaxima = Double.parseDouble(datosVehiculo[6].trim());
                 String marca = datosVehiculo[7].trim();
+                double gasolinaActual = (datosVehiculo.length > 8) ? Double.parseDouble(datosVehiculo[8].trim()) : 0;
                 TipoVehiculo tipo = TipoVehiculo.valueOf(tipoString);
                 switch (tipo) {
                 case AUTO:
@@ -252,6 +275,9 @@ public class Garaje {
                     v = new Exotico(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, cantidadRuedas, marca);
                     break;
                 }
+                if (v != null) {
+                    v.establecerGasolinaActual(gasolinaActual);
+                }
             } catch (IllegalArgumentException e) {
                 System.out.println("Error: Tipo de vehículo desconocido: " + linea);
             } catch (Exception e) {
@@ -262,15 +288,22 @@ public class Garaje {
     }
 
     private void procesarPrimeraLinea(Scanner scanner) {
-        String linea = scanner.nextLine().trim();
-        if (!linea.isEmpty()) {
+        String linea = "";
+        boolean encontrado = false;
+        
+        while (scanner.hasNextLine() && !encontrado) {
+            linea = scanner.nextLine().trim();
+            if (linea.startsWith("GARAJE,")) encontrado = true;
+        }
+        
+        if (!linea.isEmpty() && linea.startsWith("GARAJE,")) {
             try {
                 String[] datosGaraje = linea.split(",");
-                this.capacidad = Integer.parseInt(datosGaraje[0].trim());
-                this.creditos = Double.parseDouble(datosGaraje[1].trim());
+                this.capacidad = Integer.parseInt(datosGaraje[1].trim());
+                this.creditos = Integer.parseInt(datosGaraje[2].trim());
                 this.vehiculos = new Vector<>();
             } catch (Exception e) {
-                throw new ExcepcionGaraje("Error al procesar la primera línea del archivo CSV: " + linea);
+                throw new ExcepcionGaraje("Error al procesar la línea del garaje: " + linea);
             }
         }
     }

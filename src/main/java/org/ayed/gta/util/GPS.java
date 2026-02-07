@@ -1,4 +1,4 @@
-package org.ayed.gta;
+package org.ayed.gta.util;
 
 import org.ayed.tda.colaPrioridad.ColaPrioridad;
 import org.ayed.tda.comparador.Comparador;

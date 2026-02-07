@@ -1,4 +1,6 @@
-package org.ayed.gta;
+package org.ayed.gta.modelado;
+
+import org.ayed.gta.util.TipoVehiculo;
 
 public class Moto extends Vehiculo {
     private static final int CANTIDAD_RUEDAS_MOTO = 2;
@@ -11,12 +13,12 @@ public class Moto extends Vehiculo {
     }
 
     @Override
-    public int getCantidadRuedas() {
+    public int obtenerCantidadRuedas() {
         return CANTIDAD_RUEDAS_MOTO;
     }
 
     @Override
     public int obtenerCostoMantenimiento() {
-        return COSTO_RUEDA_MOTO * this.getCantidadRuedas() + COSTO_LITRO * this.getCapacidadGasolina() + (int)this.getKilometraje() / KM_POR_COSTO * COSTO_QUINIENTOS_KM;
+        return COSTO_RUEDA_MOTO * this.obtenerCantidadRuedas() + COSTO_LITRO * this.obtenerCapacidadGasolina() + (int)this.obtenerKilometraje() / KM_POR_COSTO * COSTO_QUINIENTOS_KM;
     }
 }
