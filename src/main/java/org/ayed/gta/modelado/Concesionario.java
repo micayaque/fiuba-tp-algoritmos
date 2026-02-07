@@ -36,7 +36,7 @@ public class Concesionario {
             Vehiculo vehiculoActual = iterador.dato();
             String nombreVehiculo = vehiculoActual.obtenerNombre();
             if ((vehiculoActual.obtenerTipo() == TipoVehiculo.AUTO || vehiculoActual.obtenerTipo() == TipoVehiculo.MOTO) &&
-                nombreVehiculo.toLowerCase().startsWith(textoNormalizado)) {
+                nombreVehiculo.startsWith(textoNormalizado)) {
                 resultados.agregar(vehiculoActual);
             }
             iterador.siguiente();

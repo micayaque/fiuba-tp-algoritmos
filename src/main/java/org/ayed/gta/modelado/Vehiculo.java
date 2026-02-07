@@ -56,9 +56,10 @@ public abstract class Vehiculo {
     }
 
     public double cargarTanque(double litrosACargar) {
-        if(litrosACargar + this.gasolinaActual > this.capacidadGasolina) litrosACargar = this.capacidadGasolina - this.gasolinaActual;
-        this.gasolinaActual += litrosACargar;
-        return litrosACargar;
+        double espacio = capacidadGasolina - gasolinaActual;
+        double aAgregar = Math.min(litrosACargar, espacio);
+        this.gasolinaActual += aAgregar;
+        return aAgregar;
     }
 
     public double cargarTanqueCompleto() {
