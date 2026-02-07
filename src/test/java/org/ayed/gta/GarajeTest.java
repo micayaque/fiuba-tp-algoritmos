@@ -2,6 +2,11 @@ package org.ayed.gta;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.ayed.gta.modelado.Auto;
+import org.ayed.gta.modelado.Garaje;
+import org.ayed.gta.modelado.Moto;
+import org.ayed.gta.modelado.Vehiculo;
+import org.ayed.gta.util.ExcepcionGaraje;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

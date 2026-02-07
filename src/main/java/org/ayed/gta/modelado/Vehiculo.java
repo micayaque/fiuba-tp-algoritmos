@@ -1,4 +1,6 @@
-package org.ayed.gta;
+package org.ayed.gta.modelado;
+
+import org.ayed.gta.util.TipoVehiculo;
 
 public abstract class Vehiculo {
     protected static final int COSTO_LITRO = 1;
@@ -32,46 +34,49 @@ public abstract class Vehiculo {
         this.capacidadGasolina = capacidadGasolina;
         this.kilometraje = kilometraje;
         this.velocidadMaxima = velocidadMaxima;
-        this.gasolinaActual = 0;
+        this.gasolinaActual = 40;
         this.marca = marca;
         this.tipo = tipo;
     }
 
-    public TipoVehiculo getTipo() {
+    public TipoVehiculo obtenerTipo() {
         return this.tipo;
     }
 
-    public String getMarca() {
+    public String obtenerMarca() {
         return this.marca;
     }
 
-    public double getKilometraje() {
+    public double obtenerKilometraje() {
         return this.kilometraje;
     }
 
+    public void agregarKilometros(double km) {
+        this.kilometraje += km;
+    }
+
     public double cargarTanque(double litrosACargar) {
-        if(litrosACargar + this.gasolinaActual > this.capacidadGasolina) litrosACargar = this.capacidadGasolina - this.gasolinaActual;
-        this.gasolinaActual += litrosACargar;
-        return litrosACargar;
+        double espacio = capacidadGasolina - gasolinaActual;
+        double aAgregar = Math.min(litrosACargar, espacio);
+        this.gasolinaActual += aAgregar;
+        return aAgregar;
     }
 
     public double cargarTanqueCompleto() {
         return this.cargarTanque(this.capacidadGasolina - this.gasolinaActual);
     }
 
-    public double getGasolinaActual() {
+    public double obtenerGasolinaActual() {
         return this.gasolinaActual;
     }
 
-    public void setGasolinaActual(double gasolinaActual) {
+    public void establecerGasolinaActual(double gasolinaActual) {
         this.gasolinaActual = gasolinaActual;
     }
 
-    public double getVelocidadMaxima() {
+    public double obtenerVelocidadMaxima() {
         return this.velocidadMaxima;
     }
-
-
 
     /**
      * Obtiene el nombre del vehículo.
@@ -79,7 +84,7 @@ public abstract class Vehiculo {
      * Post: Se devuelve el nombre del vehículo.
      * @return El nombre del vehículo.
      */
-    public String getNombre() {
+    public String obtenerNombre() {
         return this.nombre;
     }
 
@@ -89,7 +94,7 @@ public abstract class Vehiculo {
      * Post: Se devuelve el precio del vehículo.
      * @return El precio del vehículo.
      */
-    public int getPrecio() {
+    public int obtenerPrecio() {
         return this.precio;
     }
 
@@ -99,7 +104,7 @@ public abstract class Vehiculo {
      * Post: Devuelve 4 si es AUTO, 2 si es MOTO.
      * @return La cantidad de ruedas del vehículo.
      */
-        public abstract int getCantidadRuedas();
+        public abstract int obtenerCantidadRuedas();
 
     /**
      * Obtiene la capacidad de gasolina del vehículo.
@@ -107,7 +112,7 @@ public abstract class Vehiculo {
      * Post: Se devuelve la capacidad de gasolina en litros.
      * @return La capacidad de gasolina del vehículo.
      */
-    public int getCapacidadGasolina() {
+    public int obtenerCapacidadGasolina() {
         return this.capacidadGasolina;
     }
 
@@ -127,30 +132,31 @@ public abstract class Vehiculo {
      */
     public void mostrarInformacion() {
         System.out.println(
-                "Nombre: " + this.getNombre() + "\n" +
-                        "Precio: " + this.getPrecio() + "\n" +
-                        "Cantidad de ruedas: " + this.getCantidadRuedas() + "\n" +
-                        "Capacidad de gasolina: " + this.getCapacidadGasolina() + "\n" +
-                        "Kilometraje: " + this.kilometraje + "\n" +
-                        "Velocidad máxima: " + this.velocidadMaxima + "\n"
+                "Nombre: " + this.obtenerNombre() + "\n" +
+                        "Precio: " + this.obtenerPrecio() + "\n" +
+                        "Cantidad de ruedas: " + this.obtenerCantidadRuedas() + "\n" +
+                        "Capacidad de gasolina: " + this.obtenerCapacidadGasolina() + "\n" +
+                        "Kilometraje: " + this.obtenerKilometraje() + "\n" +
+                        "Velocidad máxima: " + this.obtenerVelocidadMaxima() + "\n"
         );
     }
 
     /**
      * Genera un String formateado en CSV con los datos del vehículo.
-     * Formato: NOMBRE, PRECIO, TIPO, CANTIDAD_RUEDAS, CAPACIDAD_GASOLINA
+     * Formato: NOMBRE, PRECIO, TIPO, CANTIDAD_RUEDAS, CAPACIDAD_GASOLINA, KILOMETRAJE, VELOCIDAD_MAXIMA, MARCA, GASOLINA_ACTUAL
      * Pre: El vehículo fue inicializado.
      * Post: Se devuelve un String listo para ser escrito en un archivo CSV.
      * @return Un String con formato CSV.
      */
     public String infoExportar() {
-        return this.getNombre() + ", " +
-               this.getPrecio() + ", " +
+        return this.obtenerNombre() + ", " +
+               this.obtenerPrecio() + ", " +
                this.tipo.name() + ", " +
-               this.getCantidadRuedas() + ", " +
-               this.getCapacidadGasolina() + ", " +
-               this.getKilometraje() + ", " +
-               this.getVelocidadMaxima() + ", " +
-               this.getMarca() + "\n";
+               this.obtenerCantidadRuedas() + ", " +
+               this.obtenerCapacidadGasolina() + ", " +
+               this.obtenerKilometraje() + ", " +
+               this.obtenerVelocidadMaxima() + ", " +
+               this.obtenerMarca() + ", " +
+               this.obtenerGasolinaActual() + "\n";
     }
 }

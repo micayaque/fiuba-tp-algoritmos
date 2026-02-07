@@ -1,8 +1,7 @@
-package org.ayed.gta;
+package org.ayed.gta.util;
 
 import java.io.FileReader;
 import java.util.Scanner;
-
 import java.util.Random;
 
 public class Mapa {
@@ -156,5 +155,18 @@ public class Mapa {
 
     public int obtenerColDestino() { 
         return this.colDestino; 
+    }
+
+    /**
+     * Cambia el tipo de un casillero en una coordenada específica.
+     * Se usa para eliminar recompensas recogidas o alterar el mapa dinámicamente.
+     * * @param fila Fila del casillero a modificar.
+     * @param col Columna del casillero a modificar.
+     * @param tipo El nuevo valor del casillero.
+     */
+    public void establecerCasillero(int fila, int col, TipoCasillero tipo) {
+        if (fila >= 0 && fila < this.filas && col >= 0 && col < this.columnas) {
+            this.mapa[fila][col] = tipo;
+        }
     }
 }
