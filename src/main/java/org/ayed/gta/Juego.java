@@ -33,8 +33,12 @@ public class Juego {
         System.out.println("===== GTA: Graph Theft Auto =====");
         boolean continuarJugando = true;
         while (continuarJugando) {
-            System.out.print("Ingrese su nombre de usuario: ");
-            String nombre = scanner.nextLine().toLowerCase();
+            String nombre = "";
+            while (nombre.isEmpty()) {
+                System.out.print("Ingrese su nombre de usuario: ");
+                nombre = scanner.nextLine().trim().toLowerCase();
+                if (nombre.isEmpty()) System.out.println("❌ El nombre de usuario no puede estar vacío.");
+            }
 
             File archivoPartida = new File(nombre + ".csv");
             if (archivoPartida.exists()) {
