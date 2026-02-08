@@ -6,13 +6,13 @@
 1. YAQUE, MICAELA - 103577 (Delegado)
 2. HERRERA VILORIA, SAMUEL EDUARDO - 112861
 3. QUISPE, INTI NAHUEL ALFREDO - 107013
-4. SCHAPIRA, FRANCO ALBERTO - 103462
-5. FUCCI, MARCO - 109953
 
 ## Entregables:
 
 1. [Informe de complejidad algorítmica](https://www.enlaceaca.com/)
 2. [Video de demostración del programa](https://www.enlaceaca.com/)
+3. [UML de clases principales](doc/clases%20principales%20uml.png)
+4. [UML de la cola de prioridad](doc/cola%20de%20prioridad%20uml.png)
 
 ## Proyecto
 
@@ -41,3 +41,4 @@ mvn test
 
 Si necesitan aclarar o justificar alguna decisión de implementación,
 lo pueden hacer escribiendo en esta sección del README. -->
+
