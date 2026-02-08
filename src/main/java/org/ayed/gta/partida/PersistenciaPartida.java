@@ -6,8 +6,6 @@ import java.io.FileWriter;
 import java.util.Scanner;
 
 import org.ayed.gta.modelado.Jugador;
-import org.ayed.gta.modelado.Vehiculo;
-import org.ayed.tda.vector.Vector;
 
 public class PersistenciaPartida {
 
