@@ -12,8 +12,16 @@ public class Mapa {
     
     private int filaInicio, colInicio;
     private int filaDestino, colDestino;
+    private final Random random;
 
     public Mapa(String rutaArchivo) {
+        this.random = new Random();
+        cargarMapa(rutaArchivo);
+        this.establecerInicioDestino();
+    }
+
+    public Mapa(String rutaArchivo, long semilla) {
+        this.random = new Random(semilla);
         cargarMapa(rutaArchivo);
         this.establecerInicioDestino();
     }
@@ -54,7 +62,6 @@ public class Mapa {
     }
 
     public void establecerInicioDestino() {
-        Random random = new Random();
         do {
             this.filaInicio = random.nextInt(this.filas);
             this.colInicio  = random.nextInt(this.columnas);
