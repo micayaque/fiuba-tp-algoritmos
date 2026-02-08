@@ -4,7 +4,6 @@ import org.ayed.tda.colaPrioridad.ColaPrioridad;
 import org.ayed.tda.comparador.Comparador;
 import org.ayed.tda.conjunto.Conjunto;
 import org.ayed.tda.diccionario.Diccionario;
-import org.ayed.tda.grafo.Grafo;
 import org.ayed.tda.grafo.Heuristica;
 import org.ayed.tda.lista.Lista;
 import org.ayed.tda.tupla.Tupla;
@@ -12,16 +11,16 @@ import java.util.Map;
 
 public class GPS {
 
-    private Grafo<Coordenada> grafo;
+    private GrafoMapa grafoMapa;
     private Mapa mapa;
 
     public GPS(Mapa mapa) {
         this.mapa = mapa;
-        this.grafo = armarGrafo(mapa);
+        this.grafoMapa = new GrafoMapa(mapa);
     }
 
     public void actualizarGrafo() {
-        this.grafo = armarGrafo(this.mapa);
+        this.grafoMapa.actualizar();
     }
 
     private static class ComparadorTuplaPrioridad implements Comparador<Tupla<Integer, Coordenada>> {
@@ -61,7 +60,7 @@ public class GPS {
                     return pasos;
                 }
 
-                Map<Coordenada, Integer> adyacentes = grafo.obtenerAdyacentes(actualCasillero);
+                Map<Coordenada, Integer> adyacentes = grafoMapa.obtenerGrafo().obtenerAdyacentes(actualCasillero);
                 for (Coordenada vecino : adyacentes.keySet()) {
                     int costoMovimiento = adyacentes.get(vecino); 
 
@@ -87,48 +86,6 @@ public class GPS {
         return new Lista<>();
     }
     
-    private Grafo<Coordenada> armarGrafo(Mapa mapa) {
-        Grafo<Coordenada> grafo = new Grafo<>();
-        int totalFilas = mapa.obtenerFilas();
-        int totalColumnas = mapa.obtenerColumnas();
-
-        for (int fila = 0; fila < totalFilas; fila++) {
-            for (int columna = 0; columna < totalColumnas; columna++) {
-                if (mapa.obtenerCasillero(fila, columna) != TipoCasillero.EDIFICIO) grafo.agregarVertice(new Coordenada(fila, columna));
-            }
-        }
-
-        int[][] desplazamientosPosibles = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-
-        for (int filaActual = 0; filaActual < totalFilas; filaActual++) {
-            for (int columnaActual = 0; columnaActual < totalColumnas; columnaActual++) {
-                
-                if (mapa.obtenerCasillero(filaActual, columnaActual) != TipoCasillero.EDIFICIO) {
-                    
-                    Coordenada coordenadaOrigen = new Coordenada(filaActual, columnaActual);
-                    
-                    for (int[] desplazamiento : desplazamientosPosibles) {
-                        int filaVecino = filaActual + desplazamiento[0];
-                        int columnaVecino = columnaActual + desplazamiento[1];
-
-                        boolean estaDentroDelMapa = filaVecino >= 0 && filaVecino < totalFilas && 
-                                                    columnaVecino >= 0 && columnaVecino < totalColumnas;
-                        
-                        if (estaDentroDelMapa) {
-                            TipoCasillero tipoTerrenoVecino = mapa.obtenerCasillero(filaVecino, columnaVecino);
-                            if (tipoTerrenoVecino != TipoCasillero.EDIFICIO) {
-                                int costoMovimiento = (tipoTerrenoVecino == TipoCasillero.CONGESTION) ? 5 : 1;
-                                Coordenada coordenadaDestino = new Coordenada(filaVecino, columnaVecino);
-                                grafo.agregarArista(coordenadaOrigen, coordenadaDestino, costoMovimiento);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return grafo;
-    }
-
     private void reconstruirCaminoRecursivo(Diccionario<Coordenada, Coordenada> padres, Coordenada actual, Lista<String> pasos) {
         Coordenada anterior = padres.obtenerValor(actual);
         if (anterior != null) {
