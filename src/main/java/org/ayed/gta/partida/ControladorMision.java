@@ -1,11 +1,14 @@
 package org.ayed.gta.partida;
 
+import org.ayed.gta.medicion.BusquedaBfs;
+import org.ayed.gta.medicion.ResultadoBusqueda;
 import org.ayed.gta.modelado.Exotico;
 import org.ayed.gta.modelado.Jugador;
 import org.ayed.gta.modelado.Vehiculo;
 import org.ayed.gta.util.Coordenada;
 import org.ayed.gta.util.Dificultad;
 import org.ayed.gta.util.ExcepcionGaraje;
+import org.ayed.gta.util.GrafoMapa;
 import org.ayed.gta.util.GPS;
 import org.ayed.gta.util.Mapa;
 import org.ayed.gta.util.TipoCasillero;
@@ -128,9 +131,24 @@ public class ControladorMision {
 
     private void prepararMapa(Dificultad dif) {
         this.mapaActual = new Mapa("mapas/ciudad.txt");
+        asegurarCaminoEnMapa();
         this.mapaActual.agregarItemsAleatorios(dif.obtenerCantidadCongestiones(), TipoCasillero.CONGESTION);
         this.mapaActual.agregarItemsAleatorios(dif.obtenerCantidadRecompensas(), TipoCasillero.RECOMPENSA);
         this.gps = new GPS(this.mapaActual);
+    }
+
+    private void asegurarCaminoEnMapa() {
+        while (!existeCamino()) {
+            this.mapaActual.inicializarMapa();
+            this.mapaActual.establecerInicioDestino();
+        }
+    }
+
+    private boolean existeCamino() {
+        GrafoMapa modeloMapa = new GrafoMapa(this.mapaActual);
+        int capacidad = modeloMapa.obtenerVertices().tamanio() + 5;
+        ResultadoBusqueda resultado = new BusquedaBfs().bfs(modeloMapa.obtenerGrafo(), modeloMapa.obtenerOrigen(), modeloMapa.obtenerDestino(), capacidad);
+        return resultado.encontrado();
     }
 
     private boolean jugarMision(Dificultad dificultad, Vehiculo vehiculo, Jugador jugador) {
