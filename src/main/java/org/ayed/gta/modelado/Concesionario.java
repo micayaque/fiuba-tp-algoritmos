@@ -16,7 +16,7 @@ public class Concesionario {
     }
 
     /**
-     * Busca vehículos por nombre (búsqueda parcial "comienza con").
+    * Busca vehículos por nombre (búsqueda parcial).
      *
      * @param textoBuscado El texto que el jugador ingresó.
      * @return Una nueva Lista con los vehículos que coinciden.
@@ -29,7 +29,7 @@ public class Concesionario {
             Vehiculo vehiculoActual = iterador.dato();
             String nombreVehiculo = vehiculoActual.obtenerNombre();
             if ((vehiculoActual.obtenerTipo() == TipoVehiculo.AUTO || vehiculoActual.obtenerTipo() == TipoVehiculo.MOTO) &&
-                nombreVehiculo.toLowerCase().startsWith(textoNormalizado)) {
+                nombreVehiculo.toLowerCase().contains(textoNormalizado)) {
                 resultados.agregar(vehiculoActual);
             }
             iterador.siguiente();
@@ -45,7 +45,7 @@ public class Concesionario {
             Vehiculo vehiculoActual = iterador.dato();
             String marcaVehiculo = vehiculoActual.obtenerMarca();
             if ((vehiculoActual.obtenerTipo() == TipoVehiculo.AUTO || vehiculoActual.obtenerTipo() == TipoVehiculo.MOTO) &&
-                marcaVehiculo.toLowerCase().startsWith(marcaNormalizada)) {
+                marcaVehiculo.toLowerCase().contains(marcaNormalizada)) {
                 resultados.agregar(vehiculoActual);
             }
             iterador.siguiente();
