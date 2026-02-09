@@ -128,9 +128,9 @@ public class ControladorMision {
 
     private void prepararMapa(Dificultad dif) {
         this.mapaActual = new Mapa("mapas/ciudad.txt");
-        this.gps = new GPS(this.mapaActual);
         this.mapaActual.agregarItemsAleatorios(dif.obtenerCantidadCongestiones(), TipoCasillero.CONGESTION);
         this.mapaActual.agregarItemsAleatorios(dif.obtenerCantidadRecompensas(), TipoCasillero.RECOMPENSA);
+        this.gps = new GPS(this.mapaActual);
     }
 
     private boolean jugarMision(Dificultad dificultad, Vehiculo vehiculo, Jugador jugador) {
