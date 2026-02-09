@@ -34,31 +34,33 @@ public class Juego {
         boolean continuarJugando = true;
         while (continuarJugando) {
             String nombre = "";
-            while (nombre.isEmpty()) {
-                System.out.print("Ingrese su nombre de usuario: ");
+            boolean cancelar = false;
+            while (nombre.isEmpty() && !cancelar) {
+                System.out.print("Ingrese su nombre de usuario (C para cancelar): ");
                 nombre = scanner.nextLine().trim().toLowerCase();
-                if (nombre.isEmpty()) System.out.println("❌ El nombre de usuario no puede estar vacío.");
+                if (nombre.equals("c")) cancelar = true;
+                else if (nombre.isEmpty()) System.out.println("❌ El nombre de usuario no puede estar vacío.");
             }
 
-            File archivoPartida = new File(nombre + ".csv");
-            if (archivoPartida.exists()) {
-                System.out.print("¿Desea cargar la partida guardada? (S/N): ");
+            if (cancelar) continuarJugando = false;
+
+            if (continuarJugando) {
+                File archivoPartida = new File(nombre + ".csv");
+                if (archivoPartida.exists()) {
+                    System.out.print("¿Desea cargar la partida guardada? (S/N): ");
+                    String respuesta = validarRespuestaSN();
+                    if (respuesta.equals("S")) {
+                        this.jugador = new Jugador(nombre);
+                        persistenciaPartida.cargarPartida(this.jugador, nombre + ".csv");
+                    } else this.jugador = new Jugador(nombre);
+                } else this.jugador = new Jugador(nombre);
+
+                buclePrincipal();
+
+                System.out.print("¿Desea iniciar otra partida? (S/N): ");
                 String respuesta = validarRespuestaSN();
-                if (respuesta.equals("S")) {
-                    this.jugador = new Jugador(nombre);
-                    persistenciaPartida.cargarPartida(this.jugador, nombre + ".csv");
-                } else {
-                    this.jugador = new Jugador(nombre);
-                }
-            } else {
-                this.jugador = new Jugador(nombre);
+                continuarJugando = respuesta.equals("S");
             }
-
-            buclePrincipal();
-
-            System.out.print("¿Desea iniciar otra partida? (S/N): ");
-            String respuesta = validarRespuestaSN();
-            continuarJugando = respuesta.equals("S");
         }
 
         System.out.println("¡Partida terminada!");
