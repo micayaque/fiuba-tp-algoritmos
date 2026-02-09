@@ -20,6 +20,17 @@ public class BusquedaAEstrella {
     }
 
     public ResultadoBusqueda aEstrella(Grafo<Coordenada> grafo, Coordenada origen, Coordenada destino, int capacidad, Heuristica<Coordenada> heuristica) {
+        Diccionario<Coordenada, Coordenada> padres = new Diccionario<>(capacidad);
+        return aEstrella(grafo, origen, destino, capacidad, heuristica, padres);
+    }
+
+    public Diccionario<Coordenada, Coordenada> aEstrellaConPadres(Grafo<Coordenada> grafo, Coordenada origen, Coordenada destino, int capacidad, Heuristica<Coordenada> heuristica) {
+        Diccionario<Coordenada, Coordenada> padres = new Diccionario<>(capacidad);
+        aEstrella(grafo, origen, destino, capacidad, heuristica, padres);
+        return padres;
+    }
+
+    private ResultadoBusqueda aEstrella(Grafo<Coordenada> grafo, Coordenada origen, Coordenada destino, int capacidad, Heuristica<Coordenada> heuristica, Diccionario<Coordenada, Coordenada> padres) {
         long tiempoInicio = System.nanoTime();
         int verticesProcesados = 0;
         int relajaciones = 0;
@@ -51,6 +62,7 @@ public class BusquedaAEstrella {
                         int mejorCosto = (costoConocido == null) ? Integer.MAX_VALUE : costoConocido;
                         if (nuevoCosto < mejorCosto) {
                             distancias.agregar(vecino, nuevoCosto);
+                            if (padres != null) padres.agregar(vecino, actual);
                             int prioridadEstimada = heuristica.calcularPuntaje(vecino, destino);
                             frontera.agregar(new Tupla<>(nuevoCosto + prioridadEstimada, vecino));
                         }
