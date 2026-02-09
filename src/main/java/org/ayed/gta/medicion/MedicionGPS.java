@@ -13,10 +13,10 @@ public class MedicionGPS {
     private static final long SEMILLA = 12345L;
     private static final String RUTA_CSV = "doc/resultados_medicion.csv";
     private static final String[] RUTAS_MAPAS = {
-            "ciudad_20.txt",
-            "ciudad_40.txt",
-            "ciudad_60.txt",
-            "ciudad_80.txt"
+            "mapas/ciudad_20.txt",
+            "mapas/ciudad_40.txt",
+            "mapas/ciudad_60.txt",
+            "mapas/ciudad_80.txt"
     };
 
     public static void main(String[] args) {
