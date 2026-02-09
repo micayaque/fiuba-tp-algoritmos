@@ -66,21 +66,16 @@ public class Garaje {
 
     /**
      * Agrega un vehículo al garaje.
-     * Pre: El vehículo no debe ser null. Si el garaje está lleno y hay al menos 50 créditos, se mejora el garaje automáticamente.
-     * Post: Se agrega el vehículo al garaje.
+     * Pre: El vehículo no debe ser null.
+     * Post: Se agrega el vehículo al garaje o se encola en la zona de espera si no hay espacio.
      * @param vehiculo el vehículo a agregar.
-     * @throws ExcepcionGaraje si no hay espacio en el garaje y no hay créditos suficientes para mejorarlo.
+     * @throws ExcepcionGaraje si no hay espacio en el garaje.
      */
     public void agregarVehiculo(Vehiculo vehiculo) {
-        if(this.capacidad == this.vehiculos.tamanio() && this.creditos >= COSTO_MEJORA) {
-            mejorarGaraje();
-            this.vehiculos.agregar(vehiculo);
-        } else if (this.vehiculos.tamanio() == this.capacidad && this.creditos < COSTO_MEJORA) {
+        if (this.vehiculos.tamanio() == this.capacidad) {
             this.zonaDeEspera.agregar(vehiculo);
             throw new ExcepcionGaraje("El garaje está lleno. El vehículo ha sido agregado a la zona de espera.");
-        } else {
-            this.vehiculos.agregar(vehiculo);
-        }
+        } else this.vehiculos.agregar(vehiculo);
     }
 
     /**
