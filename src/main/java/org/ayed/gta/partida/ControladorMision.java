@@ -196,7 +196,7 @@ public class ControladorMision {
 
                     double factorCongestion = (terreno == TipoCasillero.CONGESTION) ? 5.0 : 1.0;
                     double velocidad = vehiculo.obtenerVelocidadMaxima();
-                    double tiempoGastado = factorCongestion / (velocidad / 100.0);
+                    double tiempoGastado = factorCongestion / velocidad;
                     tiempoRestante -= tiempoGastado;
 
                     if (terreno == TipoCasillero.RECOMPENSA) {
