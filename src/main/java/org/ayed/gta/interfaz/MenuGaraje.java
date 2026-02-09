@@ -141,21 +141,12 @@ public class MenuGaraje {
                     if (opcion == vehiculos.tamanio() + 2) {
                         enMenu = false;
                     } else if (opcion == vehiculos.tamanio() + 1) {
-                        double litrosTotales = 0;
-                        for (int i = 0; i < vehiculos.tamanio(); i++) {
-                            Vehiculo v = vehiculos.dato(i);
-                            litrosTotales += (v.obtenerCapacidadGasolina() - v.obtenerGasolinaActual());
-                        }
-
-                        if (litrosTotales == 0) {
-                            System.out.println("ℹ️ Todos los vehículos ya están con el tanque lleno.");
-                        } else if (jugador.obtenerDinero() < litrosTotales) {
-                            System.out.println("❌ No tenés suficiente dinero. Necesitas $" + litrosTotales);
-                        } else {
-                            for (int i = 0; i < vehiculos.tamanio(); i++) vehiculos.dato(i).cargarTanqueCompleto();
-                            jugador.descontarDinero(litrosTotales);
+                        try {
+                            jugador.obtenerGaraje().cargaMasiva(jugador);
                             System.out.println("✅ Todos los vehículos han sido cargados con combustible.");
                             System.out.println("Dinero restante: $" + jugador.obtenerDinero());
+                        } catch (ExcepcionGaraje e) {
+                            System.out.println("❌ " + e.getMessage());
                         }
                     } else {
                         Vehiculo vehiculoSeleccionado = vehiculos.dato(opcion - 1);

@@ -33,11 +33,15 @@ public class Garaje {
         this.zonaDeEspera = new Cola<>();
     }
 
-    public void cargaMasiva() {
-        int costoCarga = 0;
-        for (int i = 0; i < this.vehiculos.tamanio(); i++) costoCarga += (this.vehiculos.dato(i).obtenerCapacidadGasolina() - this.vehiculos.dato(i).obtenerGasolinaActual());
-        if (costoCarga > this.creditos) throw new ExcepcionGaraje("No hay créditos suficientes para cargar todos los vehículos.");
-        for (int i = 0; i < this.vehiculos.tamanio(); i++) this.creditos -= this.vehiculos.dato(i).cargarTanqueCompleto();
+    public void cargaMasiva(Jugador jugador) {
+        double costoCarga = 0;
+        for (int i = 0; i < this.vehiculos.tamanio(); i++) {
+            Vehiculo v = this.vehiculos.dato(i);
+            costoCarga += (v.obtenerCapacidadGasolina() - v.obtenerGasolinaActual());
+        }
+        if (costoCarga > jugador.obtenerDinero()) throw new ExcepcionGaraje("No hay dinero suficiente para cargar todos los vehículos.");
+        for (int i = 0; i < this.vehiculos.tamanio(); i++) this.vehiculos.dato(i).cargarTanqueCompleto();
+        jugador.descontarDinero(costoCarga);
     }
 
     /**
