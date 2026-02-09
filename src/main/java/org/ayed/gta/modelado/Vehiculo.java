@@ -34,7 +34,7 @@ public abstract class Vehiculo {
         this.capacidadGasolina = capacidadGasolina;
         this.kilometraje = kilometraje;
         this.velocidadMaxima = velocidadMaxima;
-        this.gasolinaActual = 40;
+        this.gasolinaActual = capacidadGasolina;
         this.marca = marca;
         this.tipo = tipo;
     }
