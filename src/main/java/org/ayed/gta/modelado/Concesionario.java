@@ -8,22 +8,15 @@ public class Concesionario {
     private Lista<Vehiculo> vehiculos;
 
     public Concesionario() {
-        this.vehiculos = new Lista<>();
         this.cargarVehiculos();
     }
 
     public void cargarVehiculos() {
-        this.vehiculos.agregar(new Auto("Peugeot 306", 10000, 50, 0, 190, "Peugeot"));
-        this.vehiculos.agregar(new Auto("Peugeot 308", 25000, 55, 0, 210, "Peugeot"));
-        this.vehiculos.agregar(new Auto("Pegassi Zentorno", 725000, 70, 0, 343, "Pegassi"));
-        this.vehiculos.agregar(new Auto("Karin Sultan", 12000, 55, 0, 235, "Karin"));
-        this.vehiculos.agregar(new Auto("Vapid Dominator", 35000, 65, 0, 245, "Vapid"));
-        this.vehiculos.agregar(new Moto("Shitzu Hakuchou", 82000, 30, 0, 290, "Shitzu"));
-        this.vehiculos.agregar(new Moto("Pegassi Bati 801", 15000, 25, 0, 298, "Pegassi"));
+        this.vehiculos = new CatalogoVehiculos().crearVehiculos();
     }
 
     /**
-     * Busca vehículos por nombre (búsqueda parcial "comienza con").
+    * Busca vehículos por nombre (búsqueda parcial).
      *
      * @param textoBuscado El texto que el jugador ingresó.
      * @return Una nueva Lista con los vehículos que coinciden.
@@ -36,7 +29,7 @@ public class Concesionario {
             Vehiculo vehiculoActual = iterador.dato();
             String nombreVehiculo = vehiculoActual.obtenerNombre();
             if ((vehiculoActual.obtenerTipo() == TipoVehiculo.AUTO || vehiculoActual.obtenerTipo() == TipoVehiculo.MOTO) &&
-                nombreVehiculo.toLowerCase().startsWith(textoNormalizado)) {
+                nombreVehiculo.toLowerCase().contains(textoNormalizado)) {
                 resultados.agregar(vehiculoActual);
             }
             iterador.siguiente();
@@ -52,7 +45,7 @@ public class Concesionario {
             Vehiculo vehiculoActual = iterador.dato();
             String marcaVehiculo = vehiculoActual.obtenerMarca();
             if ((vehiculoActual.obtenerTipo() == TipoVehiculo.AUTO || vehiculoActual.obtenerTipo() == TipoVehiculo.MOTO) &&
-                marcaVehiculo.toLowerCase().startsWith(marcaNormalizada)) {
+                marcaVehiculo.toLowerCase().contains(marcaNormalizada)) {
                 resultados.agregar(vehiculoActual);
             }
             iterador.siguiente();

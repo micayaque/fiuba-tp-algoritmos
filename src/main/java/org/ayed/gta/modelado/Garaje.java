@@ -2,6 +2,7 @@ package org.ayed.gta.modelado;
 
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.io.Writer;
 import java.util.Scanner;
 
 import org.ayed.gta.util.ExcepcionGaraje;
@@ -32,11 +33,15 @@ public class Garaje {
         this.zonaDeEspera = new Cola<>();
     }
 
-    public void cargaMasiva() {
-        int costoCarga = 0;
-        for (int i = 0; i < this.vehiculos.tamanio(); i++) costoCarga += (this.vehiculos.dato(i).obtenerCapacidadGasolina() - this.vehiculos.dato(i).obtenerGasolinaActual());
-        if (costoCarga > this.creditos) throw new ExcepcionGaraje("No hay créditos suficientes para cargar todos los vehículos.");
-        for (int i = 0; i < this.vehiculos.tamanio(); i++) this.creditos -= this.vehiculos.dato(i).cargarTanqueCompleto();
+    public void cargaMasiva(Jugador jugador) {
+        double costoCarga = 0;
+        for (int i = 0; i < this.vehiculos.tamanio(); i++) {
+            Vehiculo v = this.vehiculos.dato(i);
+            costoCarga += (v.obtenerCapacidadGasolina() - v.obtenerGasolinaActual());
+        }
+        if (costoCarga > jugador.obtenerDinero()) throw new ExcepcionGaraje("No hay dinero suficiente para cargar todos los vehículos.");
+        for (int i = 0; i < this.vehiculos.tamanio(); i++) this.vehiculos.dato(i).cargarTanqueCompleto();
+        jugador.descontarDinero(costoCarga);
     }
 
     /**
@@ -61,15 +66,17 @@ public class Garaje {
 
     /**
      * Agrega un vehículo al garaje.
-     * Pre: El vehículo no debe ser null. Si el garaje está lleno y hay al menos 50 créditos, se mejora el garaje automáticamente.
-     * Post: Se agrega el vehículo al garaje.
+     * Pre: El vehículo no debe ser null.
+     * Post: Se agrega el vehículo al garaje o se encola en la zona de espera si no hay espacio.
      * @param vehiculo el vehículo a agregar.
-     * @throws ExcepcionGaraje si no hay espacio en el garaje y no hay créditos suficientes para mejorarlo.
+     * @throws ExcepcionGaraje si no hay espacio en el garaje.
      */
     public void agregarVehiculo(Vehiculo vehiculo) {
-        if (this.vehiculos.tamanio() < this.capacidad) this.vehiculos.agregar(vehiculo);
-        else this.zonaDeEspera.agregar(vehiculo);
-    }        
+        if (this.vehiculos.tamanio() == this.capacidad) {
+            this.zonaDeEspera.agregar(vehiculo);
+            throw new ExcepcionGaraje("El garaje está lleno. El vehículo ha sido agregado a la zona de espera.");
+        } else this.vehiculos.agregar(vehiculo);
+    }
 
     /**
      * Elimina un vehículo del garaje.
@@ -199,18 +206,26 @@ public class Garaje {
     public void exportarCSV(String ruta) {
         try {
             FileWriter archivo = new FileWriter(ruta);
-            archivo.write(this.capacidad + ", " + this.creditos + ",\n");
+            exportarCSV(archivo);
+            archivo.close();
+        } catch (java.io.IOException e) {
+            throw new ExcepcionGaraje("Error al exportar el garaje al archivo CSV.");
+        }
+    }
+
+    public void exportarCSV(Writer writer) {
+        try {
+            writer.write("GARAJE," + this.capacidad + ", " + this.creditos + ",\n");
             for (int i = 0; i < this.vehiculos.tamanio(); i++) {
                 Vehiculo v = this.vehiculos.dato(i);
-                archivo.write(v.infoExportar());
+                writer.write(v.infoExportar());
             }
-            archivo.write("EN ZONA DE ESPERA:\n");
+            writer.write("EN ZONA DE ESPERA:\n");
             Cola<Vehiculo> colaAuxiliar = new Cola<>(this.zonaDeEspera);
             while (!colaAuxiliar.vacio()) {
                 Vehiculo actual = colaAuxiliar.eliminar();
-                archivo.write(actual.infoExportar());
+                writer.write(actual.infoExportar());
             }
-            archivo.close();
         } catch (java.io.IOException e) {
             throw new ExcepcionGaraje("Error al exportar el garaje al archivo CSV.");
         }

@@ -12,8 +12,16 @@ public class Mapa {
     
     private int filaInicio, colInicio;
     private int filaDestino, colDestino;
+    private final Random random;
 
     public Mapa(String rutaArchivo) {
+        this.random = new Random();
+        cargarMapa(rutaArchivo);
+        this.establecerInicioDestino();
+    }
+
+    public Mapa(String rutaArchivo, long semilla) {
+        this.random = new Random(semilla);
         cargarMapa(rutaArchivo);
         this.establecerInicioDestino();
     }
@@ -54,7 +62,6 @@ public class Mapa {
     }
 
     public void establecerInicioDestino() {
-        Random random = new Random();
         do {
             this.filaInicio = random.nextInt(this.filas);
             this.colInicio  = random.nextInt(this.columnas);
@@ -79,41 +86,12 @@ public class Mapa {
         }   
     }
 
-    public void mostrarMapa() {
-        for (int i = 0; i < this.filas; i++) {
-            for (int j = 0; j < this.columnas; j++) {
-                switch (this.mapa[i][j]) {
-                    case EDIFICIO: 
-                        System.out.print(" X ");
-                        break;
-                    case CALLE: 
-                        System.out.print(" + ");
-                        break;
-                    case INICIO: 
-                        System.out.print(" I ");
-                        break;
-                    case DESTINO: 
-                        System.out.print(" D ");
-                        break;
-                    case CONGESTION: 
-                        System.out.print(" C ");
-                        break;
-                    case RECOMPENSA: 
-                        System.out.print(" $ ");
-                        break;
-                }
-            }
-            System.out.println();
-        }
-    }
-
     /**
      * Agrega elementos (Congestiones o Recompensas) en lugares vacíos aleatorios.
      * @param cantidad Cuántos elementos intentar agregar.
      * @param tipoItem El tipo de elemento a agregar (CONGESTION o RECOMPENSA).
      */
     public void agregarItemsAleatorios(int cantidad, TipoCasillero tipoItem) {
-        Random random = new Random();
         int itemsColocados = 0;
         
         // Seguridad: Si intentamos demasiadas veces y no hay lugar, paramos para no colgar el programa.
@@ -121,8 +99,8 @@ public class Mapa {
         int maxIntentos = filas * columnas * 5; 
 
         while (itemsColocados < cantidad && intentos < maxIntentos) {
-            int f = random.nextInt(this.filas);
-            int c = random.nextInt(this.columnas);
+            int f = this.random.nextInt(this.filas);
+            int c = this.random.nextInt(this.columnas);
 
             // Solo colocamos si es una CALLE pura (no pisamos Inicio, Destino ni Edificios u otros items)
             if (this.mapa[f][c] == TipoCasillero.CALLE) {

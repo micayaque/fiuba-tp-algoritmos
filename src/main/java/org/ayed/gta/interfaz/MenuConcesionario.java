@@ -3,6 +3,7 @@ package org.ayed.gta.interfaz;
 import org.ayed.gta.modelado.Concesionario;
 import org.ayed.gta.modelado.Jugador;
 import org.ayed.gta.modelado.Vehiculo;
+import org.ayed.gta.util.ExcepcionGaraje;
 import org.ayed.gta.util.TipoVehiculo;
 import org.ayed.tda.iterador.Iterador;
 import org.ayed.tda.lista.Lista;
@@ -102,7 +103,7 @@ public class MenuConcesionario {
             Iterador<Vehiculo> itAutos = vehiculos.iterador();
             while (itAutos.haySiguiente()) {
                 Vehiculo v = itAutos.dato();
-                if (v.obtenerTipo() == TipoVehiculo.AUTO) System.out.println("- " + v.obtenerNombre());
+                if (v.obtenerTipo() == TipoVehiculo.AUTO) System.out.println("- " + v.obtenerNombre() + " - $" + v.obtenerPrecio());
                 itAutos.siguiente();
             }
 
@@ -110,7 +111,7 @@ public class MenuConcesionario {
             Iterador<Vehiculo> itMotos = vehiculos.iterador();
             while (itMotos.haySiguiente()) {
                 Vehiculo v = itMotos.dato();
-                if (v.obtenerTipo() == TipoVehiculo.MOTO) System.out.println("- " + v.obtenerNombre());
+                if (v.obtenerTipo() == TipoVehiculo.MOTO) System.out.println("- " + v.obtenerNombre() + " - $" + v.obtenerPrecio());
                 itMotos.siguiente();
             }
 
@@ -133,8 +134,13 @@ public class MenuConcesionario {
                     Vehiculo vehiculo = concesionario.comprarVehiculo(nombreExacto);
                     if (vehiculo != null) {
                         jugador.descontarDinero(vehiculo.obtenerPrecio());
-                        jugador.agregarVehiculo(vehiculo);
-                        System.out.println("✅ ¡" + vehiculo.obtenerNombre() + " comprado exitosamente!");
+                        try {
+                            jugador.agregarVehiculo(vehiculo);
+                            System.out.println("✅ ¡" + vehiculo.obtenerNombre() + " Comprado exitosamente!");
+                        } catch (ExcepcionGaraje e) {
+                            System.out.println("⚠ " + e.getMessage());
+                            System.out.println("✅ ¡" + vehiculo.obtenerNombre() + " Comprado exitosamente!");
+                        }
                         System.out.println("Dinero restante: $" + jugador.obtenerDinero());
                     }
                 }

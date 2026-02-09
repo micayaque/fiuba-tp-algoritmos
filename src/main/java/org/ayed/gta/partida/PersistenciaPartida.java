@@ -6,8 +6,6 @@ import java.io.FileWriter;
 import java.util.Scanner;
 
 import org.ayed.gta.modelado.Jugador;
-import org.ayed.gta.modelado.Vehiculo;
-import org.ayed.tda.vector.Vector;
 
 public class PersistenciaPartida {
 
@@ -16,10 +14,7 @@ public class PersistenciaPartida {
         try (FileWriter writer = new FileWriter(nombreArchivo)) {
             writer.write("DIA," + jugador.obtenerDiaActual() + "\n");
             writer.write("DINERO," + jugador.obtenerDinero() + "\n");
-            writer.write("GARAJE," + jugador.obtenerGaraje().getCapacidad() + "," + jugador.obtenerCreditosGaraje() + "\n");
-            
-            Vector<Vehiculo> vehiculos = jugador.obtenerGaraje().obtenerVehiculos();
-            for (int i = 0; i < vehiculos.tamanio(); i++) writer.write(vehiculos.dato(i).infoExportar());
+            jugador.obtenerGaraje().exportarCSV(writer);
             System.out.println("✅ Partida guardada en " + nombreArchivo);
         } catch (Exception e) {
             System.out.println("❌ Error al guardar: " + e.getMessage());
