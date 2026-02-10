@@ -146,17 +146,15 @@ public class Juego {
 
     private int leerOpcion() {
         String entrada = scanner.nextLine().trim();
+        int resultado = -1;
         try {
             int opcion = Integer.parseInt(entrada);
-            if (opcion < 1 || opcion > 4) {
-                System.out.println("❌ Opción inválida. Ingrese un número del 1 al 4.");
-                return -1;
-            }
-            return opcion;
+            if (opcion < 1 || opcion > 4) System.out.println("❌ Opción inválida. Ingrese un número del 1 al 4.");
+            else resultado = opcion;
         } catch (NumberFormatException e) {
             System.out.println("❌ Opción inválida. Ingrese un número.");
-            return -1;
         }
+        return resultado;
     }
 
     private String validarRespuestaSN() {
