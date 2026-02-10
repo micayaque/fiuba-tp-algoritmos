@@ -14,11 +14,22 @@ public class MenuConcesionario {
     private final Scanner scanner;
     private final Concesionario concesionario;
 
+    /**
+     * Crea el menú del concesionario con el scanner y el concesionario que va a gestionar.
+     *
+     * @param scanner Scanner de entrada para interactuar con el usuario
+     * @param concesionario Concesionario que va a gestionar
+     */
     public MenuConcesionario(Scanner scanner, Concesionario concesionario) {
         this.scanner = scanner;
         this.concesionario = concesionario;
     }
 
+    /**
+     * Ejecuta el bucle del menú del concesionario para el jugador dado.
+     *
+     * @param jugador Jugador actual
+     */
     public void ejecutar(Jugador jugador) {
         boolean enMenu = true;
         while (enMenu) {
@@ -52,6 +63,11 @@ public class MenuConcesionario {
         }
     }
 
+    /**
+     * Imprime en consola la lista de vehículos agrupada por tipo.
+     *
+     * @param vehiculos Vehículos a mostrar
+     */
     private void mostrarConcesionario(Lista<Vehiculo> vehiculos) {
         if (!vehiculos.vacio()) {
             System.out.println("\n----- VEHÍCULOS DISPONIBLES -----");
@@ -81,6 +97,9 @@ public class MenuConcesionario {
         }
     }
 
+    /**
+     * Solicita un texto de búsqueda por nombre y muestra los resultados.
+     */
     private void buscarPorNombre() {
         System.out.print("Ingrese el nombre del vehículo a buscar: ");
         String nombre = scanner.nextLine();
@@ -88,6 +107,9 @@ public class MenuConcesionario {
         mostrarConcesionario(resultados);
     }
 
+    /**
+     * Solicita un texto de búsqueda por marca y muestra los resultados.
+     */
     private void buscarPorMarca() {
         System.out.print("Ingrese la marca del vehículo a buscar: ");
         String marca = scanner.nextLine();
@@ -95,6 +117,11 @@ public class MenuConcesionario {
         mostrarConcesionario(resultados);
     }
 
+    /**
+     * Gestiona el flujo de compra de vehículos para el jugador dado.
+     *
+     * @param jugador jugador actual
+     */
     private void comprarVehiculo(Jugador jugador) {
         Lista<Vehiculo> vehiculos = concesionario.buscarPorNombre("");
         if (!vehiculos.vacio()) {
@@ -152,18 +179,21 @@ public class MenuConcesionario {
         }
     }
 
+    /**
+     * Lee una opción del menú en el rango 1-4.
+     *
+     * @return opción seleccionada, o -1 si es inválida
+     */
     private int leerOpcion() {
         String entrada = scanner.nextLine().trim();
+        int resultado = -1;
         try {
             int opcion = Integer.parseInt(entrada);
-            if (opcion < 1 || opcion > 4) {
-                System.out.println("❌ Opción inválida. Ingrese un número del 1 al 4.");
-                return -1;
-            }
-            return opcion;
+            if (opcion < 1 || opcion > 4) System.out.println("❌ Opción inválida. Ingrese un número del 1 al 4.");
+            else resultado = opcion;
         } catch (NumberFormatException e) {
             System.out.println("❌ Opción inválida. Ingrese un número.");
-            return -1;
         }
+        return resultado;
     }
 }
