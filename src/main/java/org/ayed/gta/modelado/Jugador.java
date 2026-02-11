@@ -25,6 +25,14 @@ public class Jugador {
         this.garaje.agregarVehiculo(new Auto("Primer auto", 1500, 40, 0, 60, "Fiat"));
     }
 
+    public int cantidadVehiculos() {
+        return this.garaje.obtenerTamanio();
+    }
+
+    public double calcularMantenimientoDiario() {
+        return this.garaje.obtenerCostoMantenimiento();
+    }
+
     /**
      * Obtiene el nombre del jugador.
      * @return El nombre del jugador.
