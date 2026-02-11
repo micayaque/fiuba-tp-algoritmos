@@ -10,17 +10,18 @@ public class GrafoMapa {
     private Coordenada destino;
     private final Mapa mapa;
 
+    /**
+     * Constructor. Inicializa el grafo basándose en el estado actual del mapa provisto.
+     * @param mapa El mapa fuente desde donde se construirán los nodos y aristas.
+     */
     public GrafoMapa(Mapa mapa) {
         this.mapa = mapa;
         reconstruirDesdeMapa();
     }
 
-    public void actualizar() {
-        if (this.mapa != null) {
-            reconstruirDesdeMapa();
-        }
-    }
-
+    /**
+     * Lógica interna para leer el mapa y generar vértices y aristas.
+     */
     private void reconstruirDesdeMapa() {
         this.vertices = new Vector<>();
         this.grafo = construirGrafo(this.mapa, this.vertices);
@@ -28,24 +29,45 @@ public class GrafoMapa {
         this.destino = new Coordenada(this.mapa.obtenerFilaDestino(), this.mapa.obtenerColDestino());
     }
 
-
+    /**
+     * Obtiene el grafo generado.
+     * @return El grafo de coordenadas.
+     */
     public Grafo<Coordenada> obtenerGrafo() {
         return this.grafo;
     }
 
+    /**
+     * Obtiene la lista de vértices válidos del mapa.
+     * @return Vector con todas las coordenadas transitables.
+     */
     public Vector<Coordenada> obtenerVertices() {
         return this.vertices;
     }
 
+    /**
+     * Obtiene la coordenada de origen (Inicio) detectada en el mapa.
+     * @return Coordenada de inicio.
+     */
     public Coordenada obtenerOrigen() {
         return this.origen;
     }
 
+    /**
+     * Obtiene la coordenada de destino (Meta) detectada en el mapa.
+     * @return Coordenada de destino.
+     */
     public Coordenada obtenerDestino() {
         return this.destino;
     }
 
-
+    /**
+     * Construye el grafo recorriendo la matriz.
+     * Crea nodos para casilleros no-edificio y aristas entre vecinos adyacentes.
+     * @param mapa El mapa fuente.
+     * @param vertices Vector donde se almacenarán los vértices creados.
+     * @return El grafo construido.
+     */
     private Grafo<Coordenada> construirGrafo(Mapa mapa, Vector<Coordenada> vertices) {
         Grafo<Coordenada> nuevoGrafo = new Grafo<>();
         int totalFilas = mapa.obtenerFilas();

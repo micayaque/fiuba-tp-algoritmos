@@ -16,6 +16,7 @@ public class Garaje {
     private static final int CREDITOS_INICIALES = 0;
     private static final int COSTO_MEJORA = 50;
     private static final int NO_ENCONTRADO = -1;
+    private static final double PORCENTAJE_VENTA = 0.6;
 
     private int capacidad;
     private Vector<Vehiculo> vehiculos;
@@ -33,6 +34,12 @@ public class Garaje {
         this.zonaDeEspera = new Cola<>();
     }
 
+    /**
+     * Realiza la carga de combustible completa para todos los vehículos del garaje.
+     * Verifica si el jugador tiene suficiente dinero para pagar el total.
+     * * @param jugador El jugador que pagará la carga.
+     * @throws ExcepcionGaraje Si el jugador no tiene suficiente dinero para cubrir el costo total.
+     */
     public void cargaMasiva(Jugador jugador) {
         double costoCarga = 0;
         for (int i = 0; i < this.vehiculos.tamanio(); i++) {
@@ -42,6 +49,56 @@ public class Garaje {
         if (costoCarga > jugador.obtenerDinero()) throw new ExcepcionGaraje("No hay dinero suficiente para cargar todos los vehículos.");
         for (int i = 0; i < this.vehiculos.tamanio(); i++) this.vehiculos.dato(i).cargarTanqueCompleto();
         jugador.descontarDinero(costoCarga);
+    }
+
+    /**
+     * Carga una cantidad específica de litros a un vehículo determinado.
+     * Gestiona la validación del índice, el dinero del jugador y la capacidad del tanque.
+     * @param indice El índice del vehículo en el garaje.
+     * @param litros La cantidad de litros a cargar.
+     * @param jugador El jugador que pagará la carga.
+     * @throws ExcepcionGaraje Si el índice es inválido o el dinero es insuficiente.
+     */
+    public void cargarGasolina(int indice, double litros, Jugador jugador) {
+        if (indice < 0 || indice >= vehiculos.tamanio()) throw new ExcepcionGaraje("Vehículo no encontrado.");
+        if (jugador.obtenerDinero() < litros) throw new ExcepcionGaraje("No tenés suficiente dinero. Necesitás $" + litros);
+
+        Vehiculo v = vehiculos.dato(indice);
+        double cargadoRealmente = v.cargarTanque(litros);
+        jugador.descontarDinero(cargadoRealmente);
+    }
+
+    /**
+     * Llena el tanque de combustible de un vehículo específico al máximo.
+     * Calcula los litros necesarios y delega la operación a cargarGasolina(int, double, Jugador).
+     * @param indice El índice del vehículo en el garaje.
+     * @param jugador El jugador que pagará la carga.
+     * @throws ExcepcionGaraje Si el índice es inválido o no hay dinero suficiente.
+     */
+    public void cargarTanqueCompleto(int indice, Jugador jugador) {
+        if (indice < 0 || indice >= vehiculos.tamanio()) throw new ExcepcionGaraje("Vehículo inválido.");
+        
+        Vehiculo v = this.vehiculos.dato(indice);
+        double litrosNecesarios = v.obtenerCapacidadGasolina() - v.obtenerGasolinaActual();
+        
+        this.cargarGasolina(indice, litrosNecesarios, jugador);
+    }
+
+    /**
+     * Vende un vehículo del garaje y agrega un porcentaje de su valor al dinero del jugador.
+     * Elimina el vehículo de la lista.
+     * @param indice El índice del vehículo a vender.
+     * @param jugador El jugador que recibirá el dinero de la venta.
+     * @throws ExcepcionGaraje Si el índice es inválido.
+     */
+    public void venderVehiculo(int indice, Jugador jugador) {
+        if (indice < 0 || indice >= vehiculos.tamanio()) throw new ExcepcionGaraje("Índice de vehículo inválido.");
+        
+        Vehiculo v = vehiculos.dato(indice);
+        double precioVenta = v.obtenerPrecio() * PORCENTAJE_VENTA;
+        
+        vehiculos.eliminar(indice);
+        jugador.agregarDinero(precioVenta);
     }
 
     /**
@@ -117,6 +174,10 @@ public class Garaje {
         this.creditos += creditos;
     }
 
+    /**
+     * Descuenta una cantidad de créditos del garaje.
+     * * @param creditos Cantidad de créditos a descontar.
+     */
     public void descontarCreditos(double creditos) {
         this.creditos -= creditos;
     }
@@ -135,6 +196,9 @@ public class Garaje {
         actualizarZonaDeEspera();
     }
 
+    /**
+     * Mueve vehículos de la zona de espera al garaje principal si hay espacio disponible.
+     */
     private void actualizarZonaDeEspera() {
         while (this.vehiculos.tamanio() < this.capacidad && !this.zonaDeEspera.vacio()) {
             Vehiculo vehiculoAgregar = this.zonaDeEspera.eliminar();
@@ -193,6 +257,18 @@ public class Garaje {
         for (int i = 0; i < this.vehiculos.tamanio(); i++) {
             System.out.println("\n******* VEHÍCULO " + (i + 1) + " *******\n");
             this.vehiculos.dato(i).mostrarInformacion();
+        }
+    }
+
+    /**
+     * Muestra un listado resumido de vehículos para venta.
+     */
+    public void listaParaVenta() {
+        System.out.println("\nVehículos en el garaje:");
+        for (int i = 0; i < this.vehiculos.tamanio(); i++) {
+            Vehiculo v = this.vehiculos.dato(i);
+            System.out.println((i + 1) + ". " + v.obtenerNombre() + " - $" + v.obtenerPrecio() +
+                " (Venta: $" + (v.obtenerPrecio() * 0.6) + ")");
         }
     }
 

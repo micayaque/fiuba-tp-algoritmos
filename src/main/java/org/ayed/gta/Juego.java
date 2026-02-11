@@ -8,6 +8,7 @@ import org.ayed.gta.modelado.Concesionario;
 import org.ayed.gta.modelado.Jugador;
 import org.ayed.gta.partida.ControladorMision;
 import org.ayed.gta.partida.PersistenciaPartida;
+import org.ayed.gta.util.ExcepcionJugador;
 
 import java.io.File;
 
@@ -29,41 +30,46 @@ public class Juego {
         this.persistenciaPartida = new PersistenciaPartida();
     }
 
+    /**
+     * Inicia la aplicación, gestiona la carga de partidas y el bucle de reinicio.
+     */
     public void iniciar() {
         System.out.println("===== GTA: Graph Theft Auto =====");
         boolean continuarJugando = true;
         while (continuarJugando) {
             String nombre = "";
-            while (nombre.isEmpty()) {
-                System.out.print("Ingrese su nombre de usuario: ");
+            boolean cancelar = false;
+            while (nombre.isEmpty() && !cancelar) {
+                System.out.print("Ingrese su nombre de usuario (C para cancelar): ");
                 nombre = scanner.nextLine().trim().toLowerCase();
-                if (nombre.isEmpty()) System.out.println("❌ El nombre de usuario no puede estar vacío.");
+                if (nombre.equals("c")) cancelar = true;
+                else if (nombre.isEmpty()) System.out.println("❌ El nombre de usuario no puede estar vacío.");
             }
 
-            File archivoPartida = new File(nombre + ".csv");
-            if (archivoPartida.exists()) {
-                System.out.print("¿Desea cargar la partida guardada? (S/N): ");
-                String respuesta = validarRespuestaSN();
-                if (respuesta.equals("S")) {
-                    this.jugador = new Jugador(nombre);
-                    persistenciaPartida.cargarPartida(this.jugador, nombre + ".csv");
-                } else {
-                    this.jugador = new Jugador(nombre);
-                }
-            } else {
+            if (cancelar) continuarJugando = false;
+            else {
+                File archivoPartida = new File(nombre + ".csv");
                 this.jugador = new Jugador(nombre);
+                if (archivoPartida.exists()) {
+                    System.out.print("¿Desea cargar la partida guardada? (S/N): ");
+                    String respuesta = validarRespuestaSN();
+                    if (respuesta.equals("S")) persistenciaPartida.cargarPartida(this.jugador, nombre + ".csv");
+                }
+
+                buclePrincipal();
+
+                System.out.print("¿Desea iniciar otra partida? (S/N): ");
+                String respuesta = validarRespuestaSN();
+                continuarJugando = respuesta.equals("S");
             }
-
-            buclePrincipal();
-
-            System.out.print("¿Desea iniciar otra partida? (S/N): ");
-            String respuesta = validarRespuestaSN();
-            continuarJugando = respuesta.equals("S");
         }
 
         System.out.println("¡Partida terminada!");
     }
 
+    /**
+     * Bucle principal que mantiene el juego vivo mientras el jugador tenga dinero y no decida salir.
+     */
     private void buclePrincipal() {
         boolean jugando = true;
         while (jugando && jugador.obtenerDinero() > 0) {
@@ -74,9 +80,7 @@ public class Juego {
                 persistenciaPartida.guardarPartida(jugador);
                 System.out.println("¡Partida guardada!");
                 jugando = false;
-            }
-
-            if (jugador.obtenerDinero() <= 0) {
+            } else if (jugador.obtenerDinero() <= 0) {
                 System.out.println("\n💀 GAME OVER: No tenés más dinero para jugar.");
                 persistenciaPartida.eliminarPartidaGuardada(jugador);
                 jugando = false;
@@ -84,20 +88,18 @@ public class Juego {
         }
     }
 
+    /**
+     * Gestiona las acciones disponibles durante un día.
+     * @return true si el jugador decide salir del juego, false si el día termina.
+     */
     private boolean bucleDia() {
         mostrarEstadoDia();
         boolean diaTerminado = false;
         boolean salirJuego = false;
         while (!diaTerminado && jugador.obtenerDinero() > 0 && !salirJuego) {
-            System.out.println("\n--------------------------------");
-            System.out.println("1. Iniciar Nueva Misión");
-            System.out.println("2. Gestionar Garaje");
-            System.out.println("3. Concesionario");
-            System.out.println("4. Salir");
-            System.out.print("Elija una opción: ");
+            mostrarMenuJuegoPrincipal();
 
             int opcion = leerOpcion();
-
             switch (opcion) {
                 case 1:
                     boolean misionIniciada = controladorMision.procesarDiaDeMision(jugador);
@@ -124,6 +126,15 @@ public class Juego {
         return salirJuego;
     }
 
+    private void mostrarMenuJuegoPrincipal() {
+        System.out.println("\n--------------------------------");
+        System.out.println("1. Iniciar Nueva Misión");
+        System.out.println("2. Gestionar Garaje");
+        System.out.println("3. Concesionario");
+        System.out.println("4. Salir");
+        System.out.print("Elija una opción: ");
+    }
+
     private void mostrarEstadoDia() {
         System.out.println("\n================================");
         System.out.println("DÍA " + jugador.obtenerDiaActual());
@@ -131,30 +142,39 @@ public class Juego {
         System.out.println("CONDUCTOR: " + jugador.obtenerNombre());
         System.out.println("DINERO: $" + jugador.obtenerDinero());
         System.out.println("CRÉDITOS GARAJE: " + jugador.obtenerCreditosGaraje());
-        System.out.println("VEHÍCULOS: " + jugador.obtenerGaraje().obtenerVehiculos().tamanio());
+        System.out.println("VEHÍCULOS: " + jugador.cantidadVehiculos());
         System.out.println("================================");
     }
 
+    /**
+     * Cobra el mantenimiento diario de los vehículos.
+     * Maneja la excepción si el jugador no puede pagar, forzando el Game Over.
+     */
     private void cobrarMantenimiento() {
-        double costoTotal = jugador.obtenerGaraje().obtenerCostoMantenimiento();
-        System.out.println("💳 Mantenimiento del día: -$" + costoTotal);
-        jugador.descontarDinero(costoTotal);
-        System.out.println("Dinero restante: $" + jugador.obtenerDinero());
+        double costoTotal = jugador.calcularMantenimientoDiario();
+        System.out.println("💳 Costo de mantenimiento del día: -$" + costoTotal);
+        
+        try {
+            jugador.descontarDinero(costoTotal);
+            System.out.println("✅ Pago realizado. Dinero restante: $" + jugador.obtenerDinero());
+        } catch (ExcepcionJugador e) {
+            System.out.println("❌ " + e.getMessage());
+            System.out.println("💸 No tenés dinero suficiente para pagar el mantenimiento.");
+            jugador.establecerDinero(0);
+        }
     }
 
     private int leerOpcion() {
         String entrada = scanner.nextLine().trim();
+        int resultado = -1;
         try {
             int opcion = Integer.parseInt(entrada);
-            if (opcion < 1 || opcion > 4) {
-                System.out.println("❌ Opción inválida. Ingrese un número del 1 al 4.");
-                return -1;
-            }
-            return opcion;
+            if (opcion < 1 || opcion > 4) System.out.println("❌ Opción inválida. Ingrese un número del 1 al 4.");
+            else resultado = opcion;
         } catch (NumberFormatException e) {
             System.out.println("❌ Opción inválida. Ingrese un número.");
-            return -1;
         }
+        return resultado;
     }
 
     private String validarRespuestaSN() {

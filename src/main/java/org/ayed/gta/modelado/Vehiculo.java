@@ -4,6 +4,8 @@ import org.ayed.gta.util.TipoVehiculo;
 
 public abstract class Vehiculo {
     protected static final int COSTO_LITRO = 1;
+    private static final double COSTO_MOVIMIENTO_GASOLINA = 1.0;
+    private static final double COSTO_MOVIMIENTO_KM = 1.0;
 
     private String nombre;
     private int precio;
@@ -39,22 +41,36 @@ public abstract class Vehiculo {
         this.tipo = tipo;
     }
 
+    /**
+     * Obtiene el tipo de vehículo.
+     * @return El enum correspondiente al tipo (AUTO, MOTO, EXOTICO).
+     */
     public TipoVehiculo obtenerTipo() {
         return this.tipo;
     }
 
+    /**
+     * Obtiene la marca del vehículo.
+     * @return La marca del vehículo.
+     */
     public String obtenerMarca() {
         return this.marca;
     }
 
+    /**
+     * Obtiene el kilometraje actual acumulado.
+     * @return El kilometraje del vehículo.
+     */
     public double obtenerKilometraje() {
         return this.kilometraje;
     }
 
-    public void agregarKilometros(double km) {
-        this.kilometraje += km;
-    }
-
+    /**
+     * Carga combustible en el tanque respetando la capacidad máxima.
+     * Si los litros a cargar exceden el espacio disponible, solo se carga hasta llenar el tanque.
+     * @param litrosACargar La cantidad de litros que se intenta cargar.
+     * @return La cantidad de litros que realmente se cargaron (puede ser menor a lo solicitado si se llenó el tanque).
+     */
     public double cargarTanque(double litrosACargar) {
         double espacio = capacidadGasolina - gasolinaActual;
         double aAgregar = Math.min(litrosACargar, espacio);
@@ -62,18 +78,44 @@ public abstract class Vehiculo {
         return aAgregar;
     }
 
+    /**
+     * Llena el tanque de combustible al máximo de su capacidad.
+     * @return La cantidad de litros que se necesitaron para llenar el tanque.
+     */
     public double cargarTanqueCompleto() {
         return this.cargarTanque(this.capacidadGasolina - this.gasolinaActual);
     }
 
+    /**
+     * Obtiene la cantidad actual de gasolina en el tanque.
+     * @return Los litros de gasolina actuales.
+     */
     public double obtenerGasolinaActual() {
         return this.gasolinaActual;
     }
 
+    /**
+     * Establece la cantidad de gasolina actual.
+     * Utilizado principalmente durante la carga de datos.
+     * @param gasolinaActual La cantidad de gasolina a establecer.
+     */
     public void establecerGasolinaActual(double gasolinaActual) {
         this.gasolinaActual = gasolinaActual;
     }
 
+    /**
+     * Simula el avance del vehículo en una unidad de movimiento.
+     * Consume combustible y aumenta el kilometraje.
+     */
+    public void avanzar() {
+        this.gasolinaActual -= COSTO_MOVIMIENTO_GASOLINA;
+        this.kilometraje += COSTO_MOVIMIENTO_KM;
+    }
+
+    /**
+     * Obtiene la velocidad máxima del vehículo.
+     * @return La velocidad máxima.
+     */
     public double obtenerVelocidadMaxima() {
         return this.velocidadMaxima;
     }
@@ -104,7 +146,7 @@ public abstract class Vehiculo {
      * Post: Devuelve 4 si es AUTO, 2 si es MOTO.
      * @return La cantidad de ruedas del vehículo.
      */
-        public abstract int obtenerCantidadRuedas();
+    public abstract int obtenerCantidadRuedas();
 
     /**
      * Obtiene la capacidad de gasolina del vehículo.

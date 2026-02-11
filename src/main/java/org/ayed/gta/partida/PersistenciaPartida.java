@@ -9,18 +9,28 @@ import org.ayed.gta.modelado.Jugador;
 
 public class PersistenciaPartida {
 
+    /**
+     * Guarda el estado actual del jugador en un archivo CSV.
+     * @param jugador El jugador cuyos datos se van a guardar.
+     */
     public void guardarPartida(Jugador jugador) {
         String nombreArchivo = jugador.obtenerNombre() + ".csv";
         try (FileWriter writer = new FileWriter(nombreArchivo)) {
             writer.write("DIA," + jugador.obtenerDiaActual() + "\n");
             writer.write("DINERO," + jugador.obtenerDinero() + "\n");
-            jugador.obtenerGaraje().exportarCSV(writer);
+            jugador.guardarDatosVehiculos(writer);
             System.out.println("✅ Partida guardada en " + nombreArchivo);
         } catch (Exception e) {
-            System.out.println("❌ Error al guardar: " + e.getMessage());
+            System.out.println("❌ Error al guardar la partida: " + e.getMessage());
         }
     }
 
+    /**
+     * Carga el estado del jugador desde un archivo CSV.
+     * Lee secuencialmente el dinero y el día, y luego delega la carga de vehículos.
+     * * @param jugador El objeto jugador donde se volcarán los datos.
+     * @param rutaArchivo La ruta del archivo a leer.
+     */
     public void cargarPartida(Jugador jugador, String rutaArchivo) {
         try (FileReader archivo = new FileReader(rutaArchivo);
              Scanner scanner = new Scanner(archivo)) {
@@ -35,12 +45,10 @@ public class PersistenciaPartida {
                 } else if (linea.startsWith("DINERO,")) {
                     double dinero = Double.parseDouble(linea.substring(7));
                     jugador.establecerDinero(dinero);
-                } else if (linea.startsWith("GARAJE,")) {
-                    encontradoGaraje = true;
-                }
+                } else if (linea.startsWith("GARAJE,")) encontradoGaraje = true;
             }
             scanner.close();
-            jugador.obtenerGaraje().cargarDesdeCSV(rutaArchivo);
+            jugador.cargarDatosVehiculos(rutaArchivo);
             System.out.println("✅ Partida cargada exitosamente.");
         } catch (Exception e) {
             System.out.println("❌ Error al cargar partida: " + e.getMessage());
