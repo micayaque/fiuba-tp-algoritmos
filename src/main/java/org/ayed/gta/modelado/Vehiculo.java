@@ -109,7 +109,7 @@ public abstract class Vehiculo {
      */
     public void avanzar() {
         this.gasolinaActual -= COSTO_MOVIMIENTO_GASOLINA;
-        this.kilometraje += COSTO_MOVIMIENTO_KM;;
+        this.kilometraje += COSTO_MOVIMIENTO_KM;
     }
 
     /**
