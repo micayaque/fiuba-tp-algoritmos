@@ -1,6 +1,9 @@
 package org.ayed.gta.modelado;
 
+import java.io.FileWriter;
+
 import org.ayed.gta.util.ExcepcionJugador;
+import org.ayed.tda.vector.Vector;
 
 public class Jugador {
     private String nombre;
@@ -25,20 +28,42 @@ public class Jugador {
         this.garaje.agregarVehiculo(new Auto("Primer auto", 1500, 40, 0, 60, "Fiat"));
     }
 
+    /**
+     * Obtiene la cantidad total de vehículos que posee el jugador.
+     * Método delegado para no exponer la instancia interna del Garaje.
+     *
+     * @return El número de vehículos en el garaje.
+     */
     public int cantidadVehiculos() {
         return this.garaje.obtenerTamanio();
     }
 
+    /**
+     * Calcula el costo total diario de mantener todos los vehículos del jugador.
+     * Se utiliza al finalizar el día para descontar dinero.
+     *
+     * @return El costo total de mantenimiento.
+     */
     public double calcularMantenimientoDiario() {
         return this.garaje.obtenerCostoMantenimiento();
     }
 
     /**
+     * Obtiene la lista de vehículos (Vector) del jugador.
+     * Método delegado para operaciones de búsqueda o listado.
+     *
+     * @return El vector con los vehículos del jugador.
+     */
+    public Vector<Vehiculo> obtenerListaVehiculos() {
+        return this.garaje.obtenerVehiculos();
+    }
+    
+    /**
      * Obtiene el nombre del jugador.
      * @return El nombre del jugador.
      */
     public String obtenerNombre() { 
-        return nombre;
+        return this.nombre;
     }
     
     /**
@@ -46,7 +71,7 @@ public class Jugador {
      * @return El dinero actual del jugador.
      */
     public double obtenerDinero() { 
-        return dinero; 
+        return this.dinero;
     }
 
     /**
@@ -124,15 +149,6 @@ public class Jugador {
     }
 
     /**
-     * Elimina un vehículo del garaje del jugador por su nombre.
-     *
-     * @param nombre El nombre del vehículo a eliminar.
-     */
-    public void eliminarVehiculo(String nombre) {
-        this.garaje.eliminarVehiculo(nombre);
-    }
-
-    /**
      * Obtiene el número del día actual en el juego.
      * @return El día actual.
      */
@@ -156,6 +172,25 @@ public class Jugador {
      */
     public void avanzarDia() {
         this.diaActual++;
+    }
+
+
+    /**
+     * Delega la exportación de los datos del garaje.
+     * @param writer El FileWriter donde se escribirán los datos.
+     */
+    public void guardarDatosVehiculos(FileWriter writer) {
+        this.garaje.exportarCSV(writer);
+    }
+
+    /**
+     * Delega la importación de los datos de los vehículos desde un archivo.
+     * Permite cargar el estado del garaje.
+     *
+     * @param rutaArchivo La ruta del archivo CSV a leer.
+     */
+    public void cargarDatosVehiculos(String rutaArchivo) {
+        this.garaje.cargarDesdeCSV(rutaArchivo);
     }
     
 }

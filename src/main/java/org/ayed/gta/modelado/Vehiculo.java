@@ -4,6 +4,8 @@ import org.ayed.gta.util.TipoVehiculo;
 
 public abstract class Vehiculo {
     protected static final int COSTO_LITRO = 1;
+    private static final double COSTO_MOVIMIENTO_GASOLINA = 1.0;
+    private static final double COSTO_MOVIMIENTO_KM = 1.0;
 
     private String nombre;
     private int precio;
@@ -64,16 +66,6 @@ public abstract class Vehiculo {
     }
 
     /**
-     * Incrementa el kilometraje del vehículo.
-     * Pre: km debe ser mayor a 0.
-     * Post: El kilometraje se actualiza sumando el valor recibido.
-     * @param km La cantidad de kilómetros a agregar.
-     */
-    public void agregarKilometros(double km) {
-        this.kilometraje += km;
-    }
-
-    /**
      * Carga combustible en el tanque respetando la capacidad máxima.
      * Si los litros a cargar exceden el espacio disponible, solo se carga hasta llenar el tanque.
      * @param litrosACargar La cantidad de litros que se intenta cargar.
@@ -109,6 +101,15 @@ public abstract class Vehiculo {
      */
     public void establecerGasolinaActual(double gasolinaActual) {
         this.gasolinaActual = gasolinaActual;
+    }
+
+    /**
+     * Simula el avance del vehículo en una unidad de movimiento.
+     * Consume combustible y aumenta el kilometraje.
+     */
+    public void avanzar() {
+        this.gasolinaActual -= COSTO_MOVIMIENTO_GASOLINA;
+        this.kilometraje += COSTO_MOVIMIENTO_KM;;
     }
 
     /**

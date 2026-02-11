@@ -1,14 +1,11 @@
 package org.ayed.gta.partida;
 
-import org.ayed.gta.medicion.BusquedaBfs;
-import org.ayed.gta.medicion.ResultadoBusqueda;
 import org.ayed.gta.modelado.Exotico;
 import org.ayed.gta.modelado.Jugador;
 import org.ayed.gta.modelado.Vehiculo;
 import org.ayed.gta.util.Coordenada;
 import org.ayed.gta.util.Dificultad;
 import org.ayed.gta.util.ExcepcionGaraje;
-import org.ayed.gta.util.GrafoMapa;
 import org.ayed.gta.util.GPS;
 import org.ayed.gta.util.Mapa;
 import org.ayed.gta.util.TipoCasillero;
@@ -25,35 +22,43 @@ public class ControladorMision {
     private GPS gps;
     private int creditosRecompensaPendiente;
     private boolean exoticoPendiente;
+
     private static final int CREDITOS_POR_RECOMPENSA = 5;
     private static final double PROBABILIDAD_EXOTICO = 0.01;
 
+    /**
+     * Constructor del controlador de misiones.
+     * @param scanner Scanner para entrada de datos.
+     */
     public ControladorMision(Scanner scanner) {
         this.scanner = scanner;
     }
 
+    /**
+     * Maneja el flujo completo de una misión.
+     * 1. Selecciona dificultad.
+     * 2. Selecciona vehículo.
+     * 3. Prepara el mapa y asegura que haya camino.
+     * 4. Ejecuta el bucle del juego (los movimientos).
+     * 5. Entrega recompensas si se gana.
+     *
+     * @param jugador El jugador que realiza la misión.
+     * @return true si la misión se intentó (con éxito o fracaso), false si se canceló antes de empezar.
+     */
     public boolean procesarDiaDeMision(Jugador jugador) {
         Dificultad dificultad = seleccionarDificultad();
         boolean resultado = false;
         if (dificultad != null) {
             Vehiculo vehiculo = seleccionarVehiculoParaMision(jugador, dificultad);
             if (vehiculo != null) {
-                if (vehiculo.obtenerGasolinaActual() <= 0) { System.out.println("❌ El vehículo no tiene gasolina. Debes cargar combustible para iniciar una misión.");
-                } else {
+                if (vehiculo.obtenerGasolinaActual() <= 0) System.out.println("❌ El vehículo no tiene gasolina. Debes cargar combustible para iniciar una misión.");
+                else {
                     prepararMapa(dificultad);
                     boolean victoria = jugarMision(dificultad, vehiculo, jugador);
 
-                    if (victoria) {
-                        System.out.println("\n🎉 ¡MISIÓN EXITOSA!");
-                        double plata = dificultad.obtenerRecompensaDinero();
-                        int creditos = dificultad.obtenerRecompensaCreditos();
-                        jugador.recibirRecompensa(plata, creditos);
-                        System.out.println("Ganaste $" + plata + " y " + creditos + " créditos.");
-                        aplicarRecompensasExtra(jugador);
-                    } else {
-                        System.out.println("\n❌ MISIÓN FALLIDA.");
-                        limpiarRecompensasExtra();
-                    }
+                    if (victoria) procesarVictoria(jugador, dificultad);
+                    else procesarDerrota();
+
                     resultado = true;
                 }
             }
@@ -61,33 +66,39 @@ public class ControladorMision {
         return resultado;
     }
 
+    /**
+     * Muestra el menú de selección de dificultad.
+     * @return La dificultad seleccionada o null si el usuario cancela.
+     */
     private Dificultad seleccionarDificultad() {
         Dificultad dificultad = null;
         boolean cancelar = false;
-        while (dificultad == null) {
+        while (dificultad == null && !cancelar) {
             System.out.println("\nSELECCIONE LA DIFICULTAD:");
             System.out.println("1. FÁCIL (1000s, $1000, 10 créditos)");
             System.out.println("2. MODERADA (500s, $2500, 20 créditos)");
             System.out.println("3. DIFÍCIL (250s, $7500, 50 créditos, Vehículo restringido)");
             System.out.print("Ingrese opción (0 para cancelar la misión): ");
             int opcion = leerOpcionDificultad();
-            if (opcion == 0) {
-                cancelar = true;
-                break;
-            }
-            if (opcion == 2) dificultad = Dificultad.MODERADA;
+            if (opcion == 0) cancelar = true;
+            else if (opcion == 2) dificultad = Dificultad.MODERADA;
             else if (opcion == 3) dificultad = Dificultad.DIFICIL;
             else if (opcion == 1) dificultad = Dificultad.FACIL;
         }
-        if (cancelar) {
-            System.out.println("⚠ Misión cancelada.");
-            dificultad = null;
-        }
+        if (cancelar) System.out.println("⚠ Misión cancelada.");
         return dificultad;
     }
 
+    /**
+     * Permite al usuario seleccionar un vehículo apto para la misión.
+     * Aplica restricciones si la dificultad es DIFÍCIL.
+     *
+     * @param jugador El jugador actual.
+     * @param dificultad La dificultad seleccionada.
+     * @return El vehículo seleccionado o null si cancela.
+     */
     private Vehiculo seleccionarVehiculoParaMision(Jugador jugador, Dificultad dificultad) {
-        Vector<Vehiculo> vehiculosGaraje = jugador.obtenerGaraje().obtenerVehiculos();
+        Vector<Vehiculo> vehiculosGaraje = jugador.obtenerListaVehiculos();
         Lista<Vehiculo> aptos = new Lista<>();
         TipoVehiculo restriccion = null;
 
@@ -129,33 +140,27 @@ public class ControladorMision {
         return elegido;
     }
 
+    /**
+     * Prepara el mapa para la misión: carga archivo, asegura caminos y agrega items.
+     * @param dif La dificultad para determinar cantidad de items.
+     */
     private void prepararMapa(Dificultad dif) {
         this.mapaActual = new Mapa("mapas/ciudad.txt");
-        asegurarCaminoEnMapa();
+        this.mapaActual.generarMapaValido();
         this.mapaActual.agregarItemsAleatorios(dif.obtenerCantidadCongestiones(), TipoCasillero.CONGESTION);
         this.mapaActual.agregarItemsAleatorios(dif.obtenerCantidadRecompensas(), TipoCasillero.RECOMPENSA);
         this.gps = new GPS(this.mapaActual);
     }
 
-    private void asegurarCaminoEnMapa() {
-        while (!existeCamino()) {
-            this.mapaActual.inicializarMapa();
-            this.mapaActual.establecerInicioDestino();
-        }
-    }
-
-    private boolean existeCamino() {
-        GrafoMapa modeloMapa = new GrafoMapa(this.mapaActual);
-        int capacidad = modeloMapa.obtenerVertices().tamanio() + 5;
-        ResultadoBusqueda resultado = new BusquedaBfs().bfs(modeloMapa.obtenerGrafo(), modeloMapa.obtenerOrigen(), modeloMapa.obtenerDestino(), capacidad);
-        return resultado.encontrado();
-    }
-
+    /**
+     * Bucle principal de movimiento dentro de la misión.
+     * Gestiona input, movimientos y condiciones de victoria/derrota.
+     */
     private boolean jugarMision(Dificultad dificultad, Vehiculo vehiculo, Jugador jugador) {
-        prepararRecompensasExtra();
+        limpiarRecompensasExtra();
         double tiempoRestante = dificultad.obtenerTiempoLimite();
-        Coordenada posActual = new Coordenada(mapaActual.obtenerFilaInicio(), mapaActual.obtenerColInicio());
-        Coordenada destino = new Coordenada(mapaActual.obtenerFilaDestino(), mapaActual.obtenerColDestino());
+        Coordenada posActual = new Coordenada(this.mapaActual.obtenerFilaInicio(), this.mapaActual.obtenerColInicio());
+        Coordenada destino = new Coordenada(this.mapaActual.obtenerFilaDestino(), this.mapaActual.obtenerColDestino());
 
         boolean enMision = true;
         boolean exito = false;
@@ -163,8 +168,8 @@ public class ControladorMision {
         System.out.println("\n🏁 CONDUCÍ HACIA EL DESTINO 🏁");
 
         while (enMision) {
-            Lista<String> ruta = gps.obtenerCamino(posActual);
-            renderizarJuego(mapaActual, posActual, ruta);
+            Lista<String> ruta = this.gps.obtenerCamino(posActual);
+            this.mapaActual.imprimirMapa(posActual, ruta);
 
             System.out.printf("🏎️ %s | ⛽ %.1f L | 🛣️ %.1f km | ⏳ %.1f s\n",
                     vehiculo.obtenerMarca(), vehiculo.obtenerGasolinaActual(), vehiculo.obtenerKilometraje(), tiempoRestante);
@@ -178,43 +183,33 @@ public class ControladorMision {
                 case "C":
                     System.out.println("⚠ Misión cancelada.");
                     enMision = false;
-                    movimientoValido = false;
                     break;
-                case "W":
-                    dF = -1;
-                    break;
-                case "S":
-                    dF = 1;
-                    break;
-                case "A":
-                    dC = -1;
-                    break;
-                case "D":
-                    dC = 1;
-                    break;
+                case "W": dF = -1; break;
+                case "S": dF = 1; break;
+                case "A": dC = -1; break;
+                case "D": dC = 1; break;
                 default:
                     System.out.println("Tecla inválida");
                     movimientoValido = false;
                     break;
             }
 
-            if (movimientoValido) {
+            if (movimientoValido && enMision) {
                 int nF = posActual.obtenerFila() + dF;
                 int nC = posActual.obtenerColumna() + dC;
-
                 TipoCasillero terreno = mapaActual.obtenerCasillero(nF, nC);
+
                 if (terreno == TipoCasillero.EDIFICIO) {
                     System.out.println("💥 ¡Chocaste contra un edificio!");
+                    tiempoRestante -= 5.0;
                 } else {
                     posActual = new Coordenada(nF, nC);
-
-                    double gasolinaActual = vehiculo.obtenerGasolinaActual();
-                    vehiculo.establecerGasolinaActual(gasolinaActual - 1.0);
-                    vehiculo.agregarKilometros(1.0);
+                    vehiculo.avanzar();
 
                     double factorCongestion = (terreno == TipoCasillero.CONGESTION) ? 5.0 : 1.0;
+
                     double velocidad = vehiculo.obtenerVelocidadMaxima();
-                    double tiempoGastado = factorCongestion / velocidad;
+                    double tiempoGastado = (factorCongestion / velocidad) * 100.0;
                     tiempoRestante -= tiempoGastado;
 
                     if (terreno == TipoCasillero.RECOMPENSA) {
@@ -225,22 +220,14 @@ public class ControladorMision {
                     if (posActual.equals(destino)) {
                         enMision = false;
                         exito = true;
-                    } else if (vehiculo.obtenerGasolinaActual() <= 0) {
-                        System.out.println("⛔ Sin gasolina.");
-                        enMision = false;
-                    } else if (tiempoRestante <= 0) {
-                        System.out.println("⛔ Se acabó el tiempo.");
+                    } else if (vehiculo.obtenerGasolinaActual() <= 0 || tiempoRestante <= 0) {
+                        System.out.println(tiempoRestante <=0 ? "⛔ Sin gasolina." : "⛔ Se acabó el tiempo.");
                         enMision = false;
                     }
                 }
             }
         }
         return exito;
-    }
-
-    private void prepararRecompensasExtra() {
-        this.creditosRecompensaPendiente = 0;
-        this.exoticoPendiente = false;
     }
 
     private void registrarRecompensaExtra() {
@@ -266,6 +253,20 @@ public class ControladorMision {
         limpiarRecompensasExtra();
     }
 
+    private void procesarVictoria(Jugador jugador, Dificultad dificultad) {
+        System.out.println("\n🎉 ¡MISIÓN EXITOSA!");
+        double plata = dificultad.obtenerRecompensaDinero();
+        int creditos = dificultad.obtenerRecompensaCreditos();
+        jugador.recibirRecompensa(plata, creditos);
+        System.out.println("Ganaste $" + plata + " y " + creditos + " créditos.");
+        aplicarRecompensasExtra(jugador);
+    }
+
+    private void procesarDerrota() {
+        System.out.println("\n❌ MISIÓN FALLIDA.");
+        limpiarRecompensasExtra();
+    }
+
     private void limpiarRecompensasExtra() {
         this.creditosRecompensaPendiente = 0;
         this.exoticoPendiente = false;
@@ -279,50 +280,6 @@ public class ControladorMision {
             System.out.println(i + ". " + v.obtenerMarca() + " (" + v.obtenerNombre() + ") - " + v.obtenerTipo() + " - $" + v.obtenerPrecio());
             it.siguiente();
             i++;
-        }
-    }
-
-    private void renderizarJuego(Mapa mapa, Coordenada posJugador, Lista<String> caminoGPS) {
-        int filas = mapa.obtenerFilas();
-        int cols = mapa.obtenerColumnas();
-
-        boolean[][] esCaminoGPS = new boolean[filas][cols];
-        int fGps = posJugador.obtenerFila();
-        int cGps = posJugador.obtenerColumna();
-
-        for (int i = 0; i < caminoGPS.tamanio(); i++) {
-            String paso = caminoGPS.dato(i);
-                switch (paso) {
-                    case "ARRIBA":
-                        fGps--;
-                        break;
-                    case "ABAJO":
-                        fGps++;
-                        break;
-                    case "IZQUIERDA":
-                        cGps--;
-                        break;
-                    case "DERECHA":
-                        cGps++;
-                        break;
-                    default:
-                        break;
-                }
-            if (fGps >= 0 && fGps < filas && cGps >= 0 && cGps < cols) esCaminoGPS[fGps][cGps] = true;
-        }
-        System.out.println("\n--------------------------------");
-        for (int i = 0; i < filas; i++) {
-            for (int j = 0; j < cols; j++) {
-                if (i == posJugador.obtenerFila() && j == posJugador.obtenerColumna()) System.out.print(" 🚘 ");
-                else if (i == mapa.obtenerFilaDestino() && j == mapa.obtenerColDestino()) System.out.print(" 🏁 ");
-                else if (mapa.obtenerCasillero(i, j) == TipoCasillero.INICIO) System.out.print(" 🚩 ");
-                else if (mapa.obtenerCasillero(i, j) == TipoCasillero.EDIFICIO) System.out.print(" ⬛ ");
-                else if (esCaminoGPS[i][j]) System.out.print(" 🟨 ");
-                else if (mapa.obtenerCasillero(i, j) == TipoCasillero.CONGESTION) System.out.print(" 🟥 ");
-                else if (mapa.obtenerCasillero(i, j) == TipoCasillero.RECOMPENSA) System.out.print(" 🟣 ");
-                else System.out.print(" ⬜ ");
-            }
-            System.out.println();
         }
     }
 
