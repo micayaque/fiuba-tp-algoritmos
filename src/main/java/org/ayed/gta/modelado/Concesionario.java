@@ -47,6 +47,12 @@ public class Concesionario {
         return resultados;
     }
 
+    /**
+     * Busca vehículos por marca (búsqueda parcial).
+     *
+     * @param marcaBuscada La marca que se desea buscar.
+     * @return Una nueva Lista con los vehículos que coinciden con la marca.
+     */
     public Lista<Vehiculo> buscarPorMarca(String marcaBuscada) {
         Lista<Vehiculo> resultados = new Lista<>();
         Iterador<Vehiculo> iterador = this.vehiculos.iterador();
