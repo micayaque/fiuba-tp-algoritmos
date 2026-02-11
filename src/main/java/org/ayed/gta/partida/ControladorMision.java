@@ -26,33 +26,20 @@ public class ControladorMision {
     private static final int CREDITOS_POR_RECOMPENSA = 5;
     private static final double PROBABILIDAD_EXOTICO = 0.01;
 
-    /**
-     * Constructor del controlador de misiones.
-     * @param scanner Scanner para entrada de datos.
-     */
     public ControladorMision(Scanner scanner) {
         this.scanner = scanner;
     }
 
-    /**
-     * Maneja el flujo completo de una misión.
-     * 1. Selecciona dificultad.
-     * 2. Selecciona vehículo.
-     * 3. Prepara el mapa y asegura que haya camino.
-     * 4. Ejecuta el bucle del juego (los movimientos).
-     * 5. Entrega recompensas si se gana.
-     *
-     * @param jugador El jugador que realiza la misión.
-     * @return true si la misión se intentó (con éxito o fracaso), false si se canceló antes de empezar.
-     */
     public boolean procesarDiaDeMision(Jugador jugador) {
         Dificultad dificultad = seleccionarDificultad();
         boolean resultado = false;
         if (dificultad != null) {
             Vehiculo vehiculo = seleccionarVehiculoParaMision(jugador, dificultad);
             if (vehiculo != null) {
-                if (vehiculo.obtenerGasolinaActual() <= 0) System.out.println("❌ El vehículo no tiene gasolina. Debes cargar combustible para iniciar una misión.");
-                else {
+                if (vehiculo.obtenerGasolinaActual() <= 0) {
+                    System.out.println("❌ El vehículo no tiene gasolina. Debes cargar combustible para iniciar una misión.");
+                    resultado = true; // Se intentó pero falló por gasolina (cuenta como turno usado si se quiere)
+                } else {
                     prepararMapa(dificultad);
                     boolean victoria = jugarMision(dificultad, vehiculo, jugador);
 
@@ -66,10 +53,6 @@ public class ControladorMision {
         return resultado;
     }
 
-    /**
-     * Muestra el menú de selección de dificultad.
-     * @return La dificultad seleccionada o null si el usuario cancela.
-     */
     private Dificultad seleccionarDificultad() {
         Dificultad dificultad = null;
         boolean cancelar = false;
@@ -89,14 +72,6 @@ public class ControladorMision {
         return dificultad;
     }
 
-    /**
-     * Permite al usuario seleccionar un vehículo apto para la misión.
-     * Aplica restricciones si la dificultad es DIFÍCIL.
-     *
-     * @param jugador El jugador actual.
-     * @param dificultad La dificultad seleccionada.
-     * @return El vehículo seleccionado o null si cancela.
-     */
     private Vehiculo seleccionarVehiculoParaMision(Jugador jugador, Dificultad dificultad) {
         Vector<Vehiculo> vehiculosGaraje = jugador.obtenerListaVehiculos();
         Lista<Vehiculo> aptos = new Lista<>();
@@ -122,40 +97,32 @@ public class ControladorMision {
                 mostrarListaVehiculos(aptos);
                 System.out.print("Elija un vehículo (0 para cancelar la misión): ");
                 int opcion = leerOpcionVehiculo();
-                int index = opcion - 1;
-
-                boolean cancelar = opcion == 0;
-
-                if (cancelar) {
+                
+                if (opcion == 0) {
                     System.out.println("⚠ Misión cancelada.");
                     seleccionValida = true;
                     elegido = null;
-                } else if (index >= 0 && index < aptos.tamanio()) {
-                    elegido = aptos.dato(index);
-                    System.out.println("Gasolina disponible: " + elegido.obtenerGasolinaActual() + " L");
-                    seleccionValida = true;
-                } else System.out.println("Selección inválida.");
+                } else {
+                    int index = opcion - 1;
+                    if (index >= 0 && index < aptos.tamanio()) {
+                        elegido = aptos.dato(index);
+                        System.out.println("Gasolina disponible: " + elegido.obtenerGasolinaActual() + " L");
+                        seleccionValida = true;
+                    } else System.out.println("Selección inválida.");
+                }
             }
         }
         return elegido;
     }
 
-    /**
-     * Prepara el mapa para la misión: carga archivo, asegura caminos y agrega items.
-     * @param dif La dificultad para determinar cantidad de items.
-     */
     private void prepararMapa(Dificultad dif) {
-        this.mapaActual = new Mapa("mapas/ciudad.txt");
+        this.mapaActual = new Mapa("mapas/ciudad.txt"); // Asegúrate de que este archivo exista para los tests o usa un mock
         this.mapaActual.generarMapaValido();
         this.mapaActual.agregarItemsAleatorios(dif.obtenerCantidadCongestiones(), TipoCasillero.CONGESTION);
         this.mapaActual.agregarItemsAleatorios(dif.obtenerCantidadRecompensas(), TipoCasillero.RECOMPENSA);
         this.gps = new GPS(this.mapaActual);
     }
 
-    /**
-     * Bucle principal de movimiento dentro de la misión.
-     * Gestiona input, movimientos y condiciones de victoria/derrota.
-     */
     private boolean jugarMision(Dificultad dificultad, Vehiculo vehiculo, Jugador jugador) {
         limpiarRecompensasExtra();
         double tiempoRestante = dificultad.obtenerTiempoLimite();
@@ -175,7 +142,13 @@ public class ControladorMision {
                     vehiculo.obtenerMarca(), vehiculo.obtenerGasolinaActual(), vehiculo.obtenerKilometraje(), tiempoRestante);
 
             System.out.print("Movimiento (WASD)/C para cancelar la misión: ");
-            String input = scanner.nextLine().trim().toUpperCase();
+            String input = "";
+            if (scanner.hasNextLine()) {
+                input = scanner.nextLine().trim().toUpperCase();
+            } else {
+                enMision = false; // Se acabó el input (en tests)
+                continue;
+            }
 
             int dF = 0, dC = 0;
             boolean movimientoValido = true;
@@ -207,8 +180,8 @@ public class ControladorMision {
                     vehiculo.avanzar();
 
                     double factorCongestion = (terreno == TipoCasillero.CONGESTION) ? 5.0 : 1.0;
-
                     double velocidad = vehiculo.obtenerVelocidadMaxima();
+                    // Fórmula simple de tiempo: distancia (100m ficticios) / velocidad
                     double tiempoGastado = (factorCongestion / velocidad) * 100.0;
                     tiempoRestante -= tiempoGastado;
 
@@ -220,9 +193,17 @@ public class ControladorMision {
                     if (posActual.equals(destino)) {
                         enMision = false;
                         exito = true;
-                    } else if (vehiculo.obtenerGasolinaActual() <= 0 || tiempoRestante <= 0) {
-                        System.out.println(tiempoRestante <=0 ? "⛔ Sin gasolina." : "⛔ Se acabó el tiempo.");
-                        enMision = false;
+                    } 
+                }
+                
+                // Chequeo de derrota post-movimiento
+                if (enMision) { // Solo si no ganó ni canceló
+                    if (vehiculo.obtenerGasolinaActual() <= 0) {
+                         System.out.println("⛔ Sin gasolina.");
+                         enMision = false;
+                    } else if (tiempoRestante <= 0) {
+                         System.out.println("⛔ Se acabó el tiempo.");
+                         enMision = false;
                     }
                 }
             }
@@ -238,11 +219,13 @@ public class ControladorMision {
 
     private void aplicarRecompensasExtra(Jugador jugador) {
         if (this.creditosRecompensaPendiente > 0) {
-            jugador.recibirRecompensa(0, this.creditosRecompensaPendiente);
+            // CORREGIDO: Usar métodos reales de Jugador/Garaje
+            jugador.obtenerGaraje().agregarCreditos(this.creditosRecompensaPendiente);
             System.out.println("Créditos extra obtenidos: " + this.creditosRecompensaPendiente);
         }
         if (this.exoticoPendiente) {
             System.out.println("🎁 ¡INCREÍBLE! Encontraste un vehículo EXÓTICO.");
+            // CORREGIDO: Constructor Exotico(nombre, precio, capacidad, km, velMax, ruedas, marca)
             Exotico premio = new Exotico("V12 Beast", 50000, 60, 0, 300, 4, "Lamborghini");
             try {
                 jugador.agregarVehiculo(premio);
@@ -257,7 +240,11 @@ public class ControladorMision {
         System.out.println("\n🎉 ¡MISIÓN EXITOSA!");
         double plata = dificultad.obtenerRecompensaDinero();
         int creditos = dificultad.obtenerRecompensaCreditos();
-        jugador.recibirRecompensa(plata, creditos);
+        
+        // CORREGIDO: Llamadas individuales
+        jugador.agregarDinero(plata);
+        jugador.obtenerGaraje().agregarCreditos(creditos);
+        
         System.out.println("Ganaste $" + plata + " y " + creditos + " créditos.");
         aplicarRecompensasExtra(jugador);
     }
@@ -284,6 +271,7 @@ public class ControladorMision {
     }
 
     private int leerOpcionDificultad() {
+        if (!scanner.hasNextLine()) return 0; // Para evitar bloqueo en tests
         String entrada = scanner.nextLine().trim();
         int opcion = -1;
         try {
@@ -297,6 +285,7 @@ public class ControladorMision {
     }
 
     private int leerOpcionVehiculo() {
+        if (!scanner.hasNextLine()) return 0;
         String entrada = scanner.nextLine().trim();
         int opcion = -1;
         try {
