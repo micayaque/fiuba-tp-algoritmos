@@ -262,8 +262,14 @@ public class Mapa {
      * @param tipo El nuevo valor del casillero.
      */
     public void establecerCasillero(int fila, int col, TipoCasillero tipo) {
-        if (fila >= 0 && fila < this.filas && col >= 0 && col < this.columnas) {
-            this.mapa[fila][col] = tipo;
-        }
+        if (fila >= 0 && fila < this.filas && col >= 0 && col < this.columnas) this.mapa[fila][col] = tipo;
+
+        if (tipo == TipoCasillero.INICIO) {
+                this.filaInicio = fila;
+                this.colInicio = col;
+            } else if (tipo == TipoCasillero.DESTINO) {
+                this.filaDestino = fila;
+                this.colDestino = col;
+            }
     }
 }
