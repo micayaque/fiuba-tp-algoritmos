@@ -1,0 +1,64 @@
+@startuml
+hide stereotype
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor<<interfaz>> #1D4ED8
+skinparam classBackgroundColor<<control>> #059669
+skinparam classBackgroundColor<<entidad>> #7C3AED
+
+class Main <<interfaz>>
+class Juego <<control>>
+class CatalogoVehiculos <<control>>
+class Jugador <<entidad>>
+class Garaje <<entidad>>
+abstract class Vehiculo <<entidad>>
+class Auto <<entidad>>
+class Moto <<entidad>>
+class Exotico <<entidad>>
+class Concesionario <<control>>
+class ControladorMision <<control>>
+class Mapa <<entidad>>
+class GPS <<control>>
+class GrafoMapa <<control>>
+class HeuristicaManhattan <<control>>
+class MenuConcesionario <<interfaz>>
+class MenuGaraje <<interfaz>>
+class PersistenciaPartida <<control>>
+
+Main --> Juego
+Juego --> Jugador
+Juego --> Concesionario
+Juego --> MenuConcesionario
+Juego --> MenuGaraje
+Juego --> ControladorMision
+Juego --> PersistenciaPartida
+
+PersistenciaPartida --> Jugador
+
+Jugador --> Garaje
+Jugador --> Auto
+Garaje --> Vehiculo
+Concesionario --> Vehiculo
+
+Vehiculo <|-- Auto
+Vehiculo <|-- Moto
+Vehiculo <|-- Exotico
+
+MenuConcesionario --> Concesionario
+MenuConcesionario --> Jugador
+MenuConcesionario --> Vehiculo
+MenuGaraje --> Jugador
+MenuGaraje --> Vehiculo
+
+Concesionario --> CatalogoVehiculos
+
+ControladorMision --> Mapa
+ControladorMision --> GPS
+ControladorMision --> Exotico
+ControladorMision --> Vehiculo
+ControladorMision --> Jugador
+ControladorMision --> GrafoMapa
+
+GPS --> Mapa
+GPS --> GrafoMapa
+GPS --> HeuristicaManhattan
+@enduml

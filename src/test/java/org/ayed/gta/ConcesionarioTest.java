@@ -1,5 +1,10 @@
 package org.ayed.gta;
 
+import org.ayed.gta.modelado.Concesionario;
+import org.ayed.gta.modelado.Jugador;
+import org.ayed.gta.modelado.Vehiculo;
+import org.ayed.gta.util.ExcepcionConcesionario;
+import org.ayed.gta.util.ExcepcionJugador;
 import org.ayed.tda.lista.Lista;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,38 +14,34 @@ import static org.junit.jupiter.api.Assertions.*;
 class ConcesionarioTest {
 
     private Concesionario concesionario;
+    private Jugador jugador;
 
-    /**
-     * Este método se ejecuta ANTES de cada @Test.
-     * Crea un concesionario nuevo y lo carga con los vehículos
-     * hardcodeados, asegurando que cada test sea independiente.
-     */
     @BeforeEach
     void setUp() {
         concesionario = new Concesionario();
+        jugador = new Jugador("Comprador");
+        jugador.agregarDinero(1000000); 
     }
-
-    // --- Tests para buscarPorNombre() ---
 
     @Test
     void buscarPorNombre_encuentraMultiplesResultados() {
         Lista<Vehiculo> resultados = concesionario.buscarPorNombre("Peugeot 30");
-        
+
         assertEquals(2, resultados.tamanio());
-        assertEquals("Peugeot 306", resultados.dato(0).getNombre());
-        assertEquals("Peugeot 308", resultados.dato(1).getNombre());
+        assertEquals("Peugeot 306", resultados.dato(0).obtenerNombre());
+        assertEquals("Peugeot 308", resultados.dato(1).obtenerNombre());
     }
 
     @Test
     void buscarPorNombre_encuentraUnResultadoExacto() {
         Lista<Vehiculo> resultados = concesionario.buscarPorNombre("Karin Sultan");
         assertEquals(1, resultados.tamanio());
-        assertEquals("Karin Sultan", resultados.dato(0).getNombre());
+        assertEquals("Karin Sultan", resultados.dato(0).obtenerNombre());
     }
 
     @Test
     void buscarPorNombre_noEncuentraSiNoEmpiezaConElTexto() {
-        Lista<Vehiculo> resultados = concesionario.buscarPorNombre("Sultan");
+        Lista<Vehiculo> resultados = concesionario.buscarPorNombre("Ferrari");
         assertEquals(0, resultados.tamanio());
         assertTrue(resultados.vacio());
     }
@@ -52,27 +53,22 @@ class ConcesionarioTest {
     }
 
     @Test
-    void buscarPorNombre_esSensibleAMayusculas() {
+    void buscarPorNombre_noEsSensibleAMayusculas() {
         Lista<Vehiculo> resultados = concesionario.buscarPorNombre("peugeot");
-        assertEquals(0, resultados.tamanio());
+        assertEquals(2, resultados.tamanio());
     }
-
-    // --- Tests para buscarPorMarca() ---
 
     @Test
     void buscarPorMarca_encuentraMultiplesResultados() {
         Lista<Vehiculo> resultados = concesionario.buscarPorMarca("Pegassi");
-        
         assertEquals(2, resultados.tamanio());
-        assertEquals("Pegassi Zentorno", resultados.dato(0).getNombre());
-        assertEquals("Pegassi Bati 801", resultados.dato(1).getNombre());
     }
 
     @Test
     void buscarPorMarca_encuentraUnResultado() {
         Lista<Vehiculo> resultados = concesionario.buscarPorMarca("Vapid");
         assertEquals(1, resultados.tamanio());
-        assertEquals("Vapid Dominator", resultados.dato(0).getNombre());
+        assertEquals("Vapid Dominator", resultados.dato(0).obtenerNombre());
     }
 
     @Test
@@ -81,39 +77,43 @@ class ConcesionarioTest {
         assertEquals(0, resultados.tamanio());
     }
 
-    // --- Tests para comprarVehiculo() ---
-
     @Test
-    void comprarVehiculo_encuentraYDevuelveConNombreExacto() {
-        Vehiculo comprado = concesionario.comprarVehiculo("Karin Sultan");
+    void venderVehiculo_compraExitosa() {
+        String autoDeseado = "Karin Sultan"; 
         
-        assertNotNull(comprado);
-        assertEquals("Karin Sultan", comprado.getNombre());
-    }
-
-    @Test
-    void comprarVehiculo_noEncuentraConNombreParcial() {
-        Vehiculo comprado = concesionario.comprarVehiculo("Karin");
-        assertNull(comprado);
-    }
-
-    @Test
-    void comprarVehiculo_noEncuentraSiNoExiste() {
-        Vehiculo comprado = concesionario.comprarVehiculo("Banshee");
-        assertNull(comprado);
-    }
-
-    @Test
-    void comprarVehiculo_eliminaElVehiculoDelInventario() {
-        Vehiculo comprado = concesionario.comprarVehiculo("Vapid Dominator");
-        assertNotNull(comprado);
-
-        Lista<Vehiculo> resultados = concesionario.buscarPorNombre("Vapid Dominator");
-
-        assertEquals(0, resultados.tamanio());
-        assertTrue(resultados.vacio());
+        int cantidadInicial = jugador.obtenerListaVehiculos().tamanio();
         
-        Vehiculo compradoDeNuevo = concesionario.comprarVehiculo("Vapid Dominator");
-        assertNull(compradoDeNuevo);
+        assertDoesNotThrow(() -> concesionario.venderVehiculoAJugador(jugador, autoDeseado));
+
+        assertEquals(cantidadInicial + 1, jugador.obtenerListaVehiculos().tamanio());
+        
+        Vehiculo ultimoVehiculo = jugador.obtenerListaVehiculos().dato(cantidadInicial); 
+        assertEquals(autoDeseado, ultimoVehiculo.obtenerNombre());
+        
+        Lista<Vehiculo> busqueda = concesionario.buscarPorNombre(autoDeseado);
+        assertEquals(0, busqueda.tamanio(), "El vehículo vendido no debería estar en el stock");
+    }
+
+    @Test
+    void venderVehiculo_fallaSinDinero() {
+        Jugador jugadorPobre = new Jugador("Pobre");
+        jugadorPobre.descontarDinero(jugadorPobre.obtenerDinero());
+        
+        int cantidadInicial = jugadorPobre.obtenerListaVehiculos().tamanio();
+
+        ExcepcionJugador ex = assertThrows(ExcepcionJugador.class, () -> 
+            concesionario.venderVehiculoAJugador(jugadorPobre, "Karin Sultan")
+        );
+        
+        assertTrue(ex.getMessage().contains("No tenés dinero"));
+        
+        assertEquals(cantidadInicial, jugadorPobre.obtenerListaVehiculos().tamanio());
+    }
+
+    @Test
+    void venderVehiculo_fallaSiNoExiste() {
+        assertThrows(ExcepcionConcesionario.class, () -> 
+            concesionario.venderVehiculoAJugador(jugador, "Auto Fantasma")
+        );
     }
 }

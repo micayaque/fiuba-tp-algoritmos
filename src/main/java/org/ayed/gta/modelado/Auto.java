@@ -1,4 +1,6 @@
-package org.ayed.gta;
+package org.ayed.gta.modelado;
+
+import org.ayed.gta.util.TipoVehiculo;
 
 public class Auto extends Vehiculo {
     private static final int CANTIDAD_RUEDAS_AUTO = 4;
@@ -18,7 +20,7 @@ public class Auto extends Vehiculo {
      * @param velocidadMaxima   La velocidad máxima del vehículo.
      */
     public Auto(String nombre, int precio, int capacidadGasolina, double kilometraje, double velocidadMaxima, String marca) {
-        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
+        super(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca, TipoVehiculo.AUTO);
     }
 
     /**
@@ -28,7 +30,7 @@ public class Auto extends Vehiculo {
      * @return La cantidad de ruedas del vehículo.
      */
     @Override
-    public int getCantidadRuedas() {
+    public int obtenerCantidadRuedas() {
         return CANTIDAD_RUEDAS_AUTO;
     }
 
@@ -41,6 +43,6 @@ public class Auto extends Vehiculo {
      */
     @Override
     public int obtenerCostoMantenimiento() {
-        return COSTO_RUEDA_AUTO * this.getCantidadRuedas() + COSTO_LITRO * this.getCapacidadGasolina() + (int)this.getKilometraje() / KM_POR_COSTO * COSTO_MIL_KM;
+        return COSTO_RUEDA_AUTO * this.obtenerCantidadRuedas() + COSTO_LITRO * this.obtenerCapacidadGasolina() + (int)this.obtenerKilometraje() / KM_POR_COSTO * COSTO_MIL_KM;
     }
 }
