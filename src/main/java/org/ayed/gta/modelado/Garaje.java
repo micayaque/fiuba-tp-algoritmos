@@ -318,14 +318,15 @@ public class Garaje {
         try {
             FileReader archivo = new FileReader(ruta);
             Scanner scanner = new Scanner(archivo);
-            if (scanner.hasNextLine()) {
-                procesarPrimeraLinea(scanner);
-            }
+
+            if (scanner.hasNextLine()) procesarPrimeraLinea(scanner);
+
             boolean estaEnZonaDeEspera = false;
             while (scanner.hasNextLine()) {
                 String linea = scanner.nextLine().trim();
+                
                 if (linea.startsWith("EN ZONA DE ESPERA:")) estaEnZonaDeEspera = true;
-                if (!linea.isEmpty() && !linea.startsWith("EN ZONA DE ESPERA:")) {
+                else if (!linea.isEmpty() && !linea.startsWith("EN ZONA DE ESPERA:")) {
                     Vehiculo v = crearVehiculoDesdeCSV(linea);             
                     if (v != null) {
                         if (estaEnZonaDeEspera) this.zonaDeEspera.agregar(v);
@@ -347,7 +348,7 @@ public class Garaje {
                 String[] datosVehiculo = linea.split(",");
                 String nombre = datosVehiculo[0].trim();
                 int precio = Integer.parseInt(datosVehiculo[1].trim());
-                String tipoString = datosVehiculo[2].trim().toUpperCase(); // "AUTO", "MOTO", etc.
+                String tipoString = datosVehiculo[2].trim().toUpperCase();
                 int cantidadRuedas = Integer.parseInt(datosVehiculo[3].trim());
                 int capacidadGasolina = Integer.parseInt(datosVehiculo[4].trim());
                 double kilometraje = Double.parseDouble(datosVehiculo[5].trim());
@@ -356,19 +357,11 @@ public class Garaje {
                 double gasolinaActual = (datosVehiculo.length > 8) ? Double.parseDouble(datosVehiculo[8].trim()) : 0;
                 TipoVehiculo tipo = TipoVehiculo.valueOf(tipoString);
                 switch (tipo) {
-                case AUTO:
-                    v = new Auto(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
-                    break;
-                case MOTO:
-                    v = new Moto(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca);
-                    break;
-                case EXOTICO:
-                    v = new Exotico(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, cantidadRuedas, marca);
-                    break;
+                    case AUTO: v = new Auto(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca); break;
+                    case MOTO: v = new Moto(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, marca); break;
+                    case EXOTICO: v = new Exotico(nombre, precio, capacidadGasolina, kilometraje, velocidadMaxima, cantidadRuedas, marca); break;
                 }
-                if (v != null) {
-                    v.establecerGasolinaActual(gasolinaActual);
-                }
+                if (v != null) v.establecerGasolinaActual(gasolinaActual);
             } catch (IllegalArgumentException e) {
                 System.out.println("Error: Tipo de vehículo desconocido: " + linea);
             } catch (Exception e) {
@@ -393,6 +386,7 @@ public class Garaje {
                 this.capacidad = Integer.parseInt(datosGaraje[1].trim());
                 this.creditos = Integer.parseInt(datosGaraje[2].trim());
                 this.vehiculos = new Vector<>();
+                this.zonaDeEspera = new Cola<>();
             } catch (Exception e) {
                 throw new ExcepcionGaraje("Error al procesar la línea del garaje: " + linea);
             }
