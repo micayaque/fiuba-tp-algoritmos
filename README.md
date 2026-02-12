@@ -10,7 +10,7 @@
 ## Entregables:
 
 1. [Informe de complejidad algorítmica](/doc/Informe%20de%20Complejidad%20Algorítmica.pdf)
-2. [Video de demostración del programa](https://www.enlaceaca.com/)
+2. [Video de demostración del programa](https://youtu.be/9dA1y7j-Ibs)
 3. [UML de clases principales](doc/clases%20principales%20uml.png)
 4. [UML de la cola de prioridad](doc/cola%20de%20prioridad%20uml.png)
 
