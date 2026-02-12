@@ -21,6 +21,7 @@ public class PersistenciaPartida {
             writer.write("DINERO," + jugador.obtenerDinero() + "\n");
             jugador.guardarDatosVehiculos(writer);
             System.out.println("✅ Partida guardada en " + nombreArchivo);
+            writer.close();
         } catch (Exception e) {
             System.out.println("❌ Error al guardar la partida: " + e.getMessage());
         }
@@ -51,6 +52,7 @@ public class PersistenciaPartida {
             scanner.close();
             jugador.cargarDatosVehiculos(rutaArchivo);
             System.out.println("✅ Partida cargada exitosamente.");
+            archivo.close();
         } catch (Exception e) {
             System.out.println("❌ Error al cargar partida: " + e.getMessage());
         }
