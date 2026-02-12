@@ -30,6 +30,7 @@ public class MedicionGPS {
                 for (int corrida = 1; corrida <= EJECUCIONES; corrida++) {
                     long semilla = SEMILLA + corrida + (mapaIndex * 10_000L);
                     Mapa mapa = new Mapa(rutaMapa, semilla);
+                    mapa.generarMapaValido();
                     GrafoMapa modeloMapa = new GrafoMapa(mapa);
                     int filasMapa = mapa.obtenerFilas();
                     int columnasMapa = mapa.obtenerColumnas();

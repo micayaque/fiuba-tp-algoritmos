@@ -15,7 +15,8 @@ public class PersistenciaPartida {
      */
     public void guardarPartida(Jugador jugador) {
         String nombreArchivo = jugador.obtenerNombre() + ".csv";
-        try (FileWriter writer = new FileWriter(nombreArchivo)) {
+        try {
+            FileWriter writer = new FileWriter(nombreArchivo);
             writer.write("DIA," + jugador.obtenerDiaActual() + "\n");
             writer.write("DINERO," + jugador.obtenerDinero() + "\n");
             jugador.guardarDatosVehiculos(writer);
@@ -32,13 +33,13 @@ public class PersistenciaPartida {
      * @param rutaArchivo La ruta del archivo a leer.
      */
     public void cargarPartida(Jugador jugador, String rutaArchivo) {
-        try (FileReader archivo = new FileReader(rutaArchivo);
-             Scanner scanner = new Scanner(archivo)) {
+        try {
+            FileReader archivo = new FileReader(rutaArchivo);
+            Scanner scanner = new Scanner(archivo);
             
             boolean encontradoGaraje = false;
             while (scanner.hasNextLine() && !encontradoGaraje) {
                 String linea = scanner.nextLine().trim();
-                
                 if (linea.startsWith("DIA,")) {
                     int dia = Integer.parseInt(linea.substring(4));
                     jugador.establecerDiaActual(dia);
@@ -56,13 +57,11 @@ public class PersistenciaPartida {
     }
 
     public void eliminarPartidaGuardada(Jugador jugador) {
-        String nombre = jugador != null ? jugador.obtenerNombre() : null;
-        if (nombre != null && !nombre.isEmpty()) {
-            File archivoCsv = new File(nombre + ".csv");
-            if (archivoCsv.exists()) {
-                if (archivoCsv.delete()) System.out.println("🗑️ Partida eliminada. Debes iniciar una nueva.");
-                else System.out.println("⚠ No se pudo eliminar el archivo de partida: " + archivoCsv.getName());
-            }
+        String nombre = jugador.obtenerNombre();
+        File archivoCsv = new File(nombre + ".csv");
+        if (archivoCsv.exists()) {
+            if (archivoCsv.delete()) System.out.println("🗑️ Partida eliminada. Debes iniciar una nueva.");
+            else System.out.println("⚠ No se pudo eliminar el archivo de partida: " + archivoCsv.getName());
         }
     }
 }
